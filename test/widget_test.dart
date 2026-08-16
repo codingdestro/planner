@@ -1,30 +1,61 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:planner/main.dart';
+import 'package:planner/app.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App renders Planner screen with bottom navigation', (tester) async {
+    await tester.pumpWidget(const PlannerApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Planner'), findsWidgets);
+    expect(find.text('Review project plan'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Log'), findsOneWidget);
+    expect(find.text('Stats'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Navigating to Log screen works', (tester) async {
+    await tester.pumpWidget(const PlannerApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Log'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This Week'), findsOneWidget);
+    expect(find.text('Write daily log'), findsOneWidget);
+  });
+
+  testWidgets('Navigating to Stats screen works', (tester) async {
+    await tester.pumpWidget(const PlannerApp());
+
+    await tester.tap(find.text('Stats'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stats'), findsWidgets);
+    expect(find.textContaining('day streak'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+  });
+
+  testWidgets('Opening new task form works', (tester) async {
+    await tester.pumpWidget(const PlannerApp());
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Task'), findsOneWidget);
+    expect(find.text('Title'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+  });
+
+  testWidgets('Creating a task adds it to the planner', (tester) async {
+    await tester.pumpWidget(const PlannerApp());
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'Ship the beta');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ship the beta'), findsOneWidget);
   });
 }
