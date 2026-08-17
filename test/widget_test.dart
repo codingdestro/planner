@@ -21,7 +21,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This Week'), findsOneWidget);
-    expect(find.text('Write daily log'), findsOneWidget);
+    expect(find.text('No activity yet'), findsOneWidget);
+  });
+
+  testWidgets('Completing a task syncs it to the Log screen', (tester) async {
+    await tester.pumpWidget(const PlannerApp());
+
+    await tester.tap(find.byTooltip('Mark as complete').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Log'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review project plan'), findsOneWidget);
+    expect(find.text('No activity yet'), findsNothing);
   });
 
   testWidgets('Navigating to Stats screen works', (tester) async {

@@ -1,77 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/streak_badge.dart';
 import '../../../shared/widgets/task_tile.dart';
+import '../application/planner_controller.dart';
+import '../domain/planner_models.dart';
 import 'task_form_screen.dart';
 
-class _PlannerTask {
-  _PlannerTask({
-    required this.id,
-    required this.title,
-    required this.notes,
-    required this.isCompleted,
-    required this.isOverdue,
-    required this.dueDate,
-  });
-
-  final int id;
-  String title;
-  String notes;
-  bool isCompleted;
-  bool isOverdue;
-  DateTime? dueDate;
-
-  String get dueLabel {
-    if (dueDate == null) {
-      return 'No due date';
-    }
-    return DateFormat('MMM d').format(dueDate!);
-  }
-}
-
-class PlannerScreen extends StatefulWidget {
+class PlannerScreen extends ConsumerStatefulWidget {
   const PlannerScreen({super.key});
 
   @override
-  State<PlannerScreen> createState() => _PlannerScreenState();
+  ConsumerState<PlannerScreen> createState() => _PlannerScreenState();
 }
 
-class _PlannerScreenState extends State<PlannerScreen> {
-  final List<_PlannerTask> _tasks = [
-    _PlannerTask(
-      id: 1,
-      title: 'Review project plan',
-      notes: 'Check milestones',
-      isCompleted: false,
-      isOverdue: true,
-      dueDate: DateTime.now().subtract(const Duration(days: 1)),
-    ),
-    _PlannerTask(
-      id: 2,
-      title: 'Write daily log',
-      notes: '',
-      isCompleted: false,
-      isOverdue: false,
-      dueDate: DateTime.now(),
-    ),
-    _PlannerTask(
-      id: 3,
-      title: 'Prepare weekly stats',
-      notes: 'Summarize progress',
-      isCompleted: false,
-      isOverdue: false,
-      dueDate: DateTime.now().add(const Duration(days: 1)),
-    ),
-  ];
-
+class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   @override
   Widget build(BuildContext context) {
-    final overdue = _tasks.where((task) => task.isOverdue && !task.isCompleted).toList();
-    final today = _tasks.where((task) => !task.isOverdue && !task.isCompleted).toList();
-    final completed = _tasks.where((task) => task.isCompleted).toList();
+    final tasks = ref.watch(plannerProvider).tasks;
+
+    final overdue = tasks.where((task) => task.isOverdue && !task.isCompleted).toList();
+    final today = tasks.where((task) => !task.isOverdue && !task.isCompleted).toList();
+    final completed = tasks.where((task) => task.isCompleted).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -122,7 +75,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
     );
   }
 
-  Widget _buildTile(_PlannerTask task) {
+  Widget _buildTile(PlannerTask task) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppDimens.listItemGap),
       child: TaskTile(
@@ -139,22 +92,19 @@ class _PlannerScreenState extends State<PlannerScreen> {
     );
   }
 
-  void _toggleComplete(_PlannerTask task) {
-    setState(() {
-      task.isCompleted = !task.isCompleted;
-    });
+  void _toggleComplete(PlannerTask task) {
+    ref.read(plannerProvider.notifier).toggleComplete(task.id);
+    final nowCompleted = !task.isCompleted;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(task.isCompleted ? 'Task completed' : 'Task reopened'),
+        content: Text(nowCompleted ? 'Task completed' : 'Task reopened'),
         duration: const Duration(seconds: 2),
       ),
     );
   }
 
-  void _deleteTask(_PlannerTask task) {
-    setState(() {
-      _tasks.remove(task);
-    });
+  void _deleteTask(PlannerTask task) {
+    ref.read(plannerProvider.notifier).deleteTask(task.id);
   }
 
   Future<void> _openNewTaskForm() async {
@@ -164,25 +114,18 @@ class _PlannerScreenState extends State<PlannerScreen> {
       return;
     }
 
-    setState(() {
-      _tasks.add(
-        _PlannerTask(
-          id: DateTime.now().millisecondsSinceEpoch,
+    ref.read(plannerProvider.notifier).addTask(
           title: result.title,
-          notes: result.notes ?? '',
-          isCompleted: false,
-          isOverdue: false,
+          notes: result.notes,
           dueDate: result.dueDate,
-        ),
-      );
-    });
+        );
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Task "${result.title}" created')),
     );
   }
 
-  Future<void> _openEditTaskForm(_PlannerTask task) async {
+  Future<void> _openEditTaskForm(PlannerTask task) async {
     final result = await context.push<TaskFormResult>(
       '/task/${task.id}/edit',
       extra: TaskFormArgs(
@@ -196,11 +139,12 @@ class _PlannerScreenState extends State<PlannerScreen> {
       return;
     }
 
-    setState(() {
-      task.title = result.title;
-      task.notes = result.notes ?? '';
-      task.dueDate = result.dueDate;
-    });
+    ref.read(plannerProvider.notifier).updateTask(
+          taskId: task.id,
+          title: result.title,
+          notes: result.notes,
+          dueDate: result.dueDate,
+        );
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Task "${result.title}" updated')),

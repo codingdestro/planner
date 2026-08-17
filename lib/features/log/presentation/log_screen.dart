@@ -1,62 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/log_entry_tile.dart';
+import '../../planner/application/planner_controller.dart';
+import '../../planner/domain/planner_models.dart';
 
 enum LogFilter { today, week, month, all }
 
-class _LogEntry {
-  _LogEntry({
-    required this.title,
-    required this.completedAt,
-    this.durationMinutes,
-    this.notes,
-  });
-
-  final String title;
-  final DateTime completedAt;
-  final int? durationMinutes;
-  final String? notes;
-}
-
-class LogScreen extends StatefulWidget {
+class LogScreen extends ConsumerStatefulWidget {
   const LogScreen({super.key});
 
   @override
-  State<LogScreen> createState() => _LogScreenState();
+  ConsumerState<LogScreen> createState() => _LogScreenState();
 }
 
-class _LogScreenState extends State<LogScreen> {
+class _LogScreenState extends ConsumerState<LogScreen> {
   LogFilter _filter = LogFilter.week;
-
-  final List<_LogEntry> _entries = [
-    _LogEntry(
-      title: 'Write daily log',
-      completedAt: DateTime.now().subtract(const Duration(hours: 2)),
-      durationMinutes: 15,
-    ),
-    _LogEntry(
-      title: 'Review project plan',
-      completedAt: DateTime.now().subtract(const Duration(days: 1, hours: 3)),
-      durationMinutes: 45,
-      notes: 'Confirmed milestones',
-    ),
-    _LogEntry(
-      title: 'Prepare weekly stats',
-      completedAt: DateTime.now().subtract(const Duration(days: 2)),
-      durationMinutes: 30,
-    ),
-    _LogEntry(
-      title: 'Morning planning session',
-      completedAt: DateTime.now().subtract(const Duration(days: 4)),
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filterEntries(_entries, _filter);
+    final entries = ref.watch(plannerProvider).logEntries;
+    final filtered = _filterEntries(entries, _filter);
     final grouped = _groupByDay(filtered);
 
     return Scaffold(
@@ -103,7 +70,7 @@ class _LogScreenState extends State<LogScreen> {
     );
   }
 
-  Widget _buildEntry(_LogEntry entry) {
+  Widget _buildEntry(LogEntry entry) {
     return LogEntryTile(
       title: entry.title,
       timeLabel: DateFormat('h:mm a').format(entry.completedAt),
@@ -115,7 +82,7 @@ class _LogScreenState extends State<LogScreen> {
     );
   }
 
-  List<_LogEntry> _filterEntries(List<_LogEntry> entries, LogFilter filter) {
+  List<LogEntry> _filterEntries(List<LogEntry> entries, LogFilter filter) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
@@ -141,8 +108,8 @@ class _LogScreenState extends State<LogScreen> {
       ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
   }
 
-  Map<String, List<_LogEntry>> _groupByDay(List<_LogEntry> entries) {
-    final grouped = <String, List<_LogEntry>>{};
+  Map<String, List<LogEntry>> _groupByDay(List<LogEntry> entries) {
+    final grouped = <String, List<LogEntry>>{};
 
     for (final entry in entries) {
       final day = DateTime(
@@ -172,10 +139,8 @@ class _LogScreenState extends State<LogScreen> {
     return grouped;
   }
 
-  void _deleteEntry(_LogEntry entry) {
-    setState(() {
-      _entries.remove(entry);
-    });
+  void _deleteEntry(LogEntry entry) {
+    ref.read(plannerProvider.notifier).toggleComplete(entry.taskId);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Log entry deleted')),
     );

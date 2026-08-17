@@ -133,27 +133,30 @@ class _CompletionCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Semantics(
-      button: true,
-      checked: isCompleted,
-      label: isCompleted ? 'Mark as incomplete' : 'Mark as complete',
-      child: InkWell(
-        onTap: onComplete,
-        customBorder: const CircleBorder(),
-        child: Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            color: isCompleted ? AppColors.success : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isCompleted ? AppColors.success : colorScheme.outline,
-              width: 2,
+    return Tooltip(
+      message: isCompleted ? 'Mark as incomplete' : 'Mark as complete',
+      child: Semantics(
+        button: true,
+        checked: isCompleted,
+        label: isCompleted ? 'Mark as incomplete' : 'Mark as complete',
+        child: InkWell(
+          onTap: onComplete,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: isCompleted ? AppColors.success : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isCompleted ? AppColors.success : colorScheme.outline,
+                width: 2,
+              ),
             ),
+            child: isCompleted
+                ? const Icon(Icons.check, size: 18, color: Colors.white)
+                : null,
           ),
-          child: isCompleted
-              ? const Icon(Icons.check, size: 18, color: Colors.white)
-              : null,
         ),
       ),
     );
