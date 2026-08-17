@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 
 class StreakBadge extends StatelessWidget {
   const StreakBadge({
@@ -15,7 +15,9 @@ class StreakBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = streak > 0;
-    final color = active ? AppColors.streakActive : AppColors.outline;
+    final color = active
+        ? AppPalette.of(context).streakActive
+        : Theme.of(context).colorScheme.outline;
 
     return Semantics(
       label: '$streak day streak',

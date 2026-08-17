@@ -153,10 +153,13 @@ class _DueDateField extends StatelessWidget {
       onTap: () async {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
+        final isEditingPastDue = dueDate != null && dueDate!.isBefore(today);
         final picked = await showDatePicker(
           context: context,
           initialDate: dueDate ?? today,
-          firstDate: today,
+          firstDate: isEditingPastDue
+              ? today.subtract(const Duration(days: 365))
+              : today,
           lastDate: today.add(const Duration(days: 365 * 5)),
         );
         if (picked != null) {

@@ -6,35 +6,38 @@ A cross-platform Flutter mobile app that helps users boost productivity by
 planning tasks, logging daily activity, maintaining streaks, and reviewing
 progress through stats.
 
-Current state: the repository is a fresh Flutter scaffold (counter demo). This
-plan defines the roadmap from scaffold to a production-ready MVP.
+Current state: the UI shell is built (screens, theming, routing, shared
+widgets), but it runs on in-memory sample data. Streaks and stats are
+hardcoded placeholders, and the persistence layer is missing. This plan
+defines the work to turn the shell into a working MVP.
 
 ## 2. Goals
 
-- Let users create and complete daily tasks/activities.
-- Record a log of completed activities over time.
-- Encourage consistency with streak tracking.
-- Provide meaningful stats and progress visualizations.
+- Let users create, edit, complete, and delete daily tasks.
+- Record an independent log of completed activities, including quick ad-hoc
+  logs.
+- Encourage consistency with correct streak tracking.
+- Provide meaningful stats and progress visualizations derived from real data.
 - Keep data local-first, private, and fast.
 
 ## 3. Non-Goals (MVP)
 
 - Cloud sync or multi-device accounts.
 - Social features, sharing, or leaderboards.
-- Push notifications / reminders (can be a later milestone).
+- Push notifications / reminders.
 - Calendar integration.
+- Tracked durations on log entries (schema reserves the column, UI deferred).
 
 ## 4. Tech Stack
 
-- **Framework:** Flutter (stable channel), Dart SDK ^3.13.0
-- **State management:** Riverpod (or Provider as fallback)
-- **Local persistence:** SQLite via `sqflite` + `path` (relational data with
-  dates and aggregates) or `drift` for type-safe queries
-- **Charts/stats UI:** `fl_chart`
-- **Routing:** `go_router`
-- **Dates:** `intl`
-- **Code quality:** `flutter_lints` (already configured)
-- **Testing:** `flutter_test`, `sqflite_common_ffi` for repository unit tests
+- **Framework:** Flutter (stable channel), Dart SDK ^3.13.0.
+- **State management:** Riverpod.
+- **Local persistence:** SQLite via `sqflite` + `path`.
+- **Charts/stats UI:** `fl_chart`.
+- **Routing:** `go_router`.
+- **Dates:** `intl`.
+- **Code quality:** `flutter_lints`.
+- **Testing:** `flutter_test`, `sqflite_common_ffi`.
 
 ## 5. Architecture
 
@@ -51,61 +54,76 @@ lib/
     utils/
   features/
     planner/
+      application/
       data/
       domain/
       presentation/
     log/
+      application/
       data/
       domain/
       presentation/
     stats/
+      application/
       data/
       domain/
       presentation/
   shared/
-    models/
     widgets/
 ```
 
 Data flow: `UI -> Controller/Notifier -> Repository -> Database`.
 
+State uses `AsyncNotifier` providers with explicit mutations. A shared
+`databaseProvider` exposes the SQLite database; feature repositories wrap it.
+Each feature exposes its own provider (`planner`, `log`, `streak`, `stats`),
+so mutations deliberately invalidate or update only the providers they touch.
+
 ## 6. Data Model
 
-### Task
+### Task (`tasks`)
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | id | int | Auto-increment PK |
 | title | String | Required |
-| notes | String? | Optional |
+| notes | String | Default empty |
 | dueDate | DateTime? | Nullable, day granularity |
 | isCompleted | bool | Default false |
 | completedAt | DateTime? | Set when completed |
 | createdAt | DateTime | Default now |
 | updatedAt | DateTime | Default now |
 
-### LogEntry
+`isOverdue` is **derived**, never stored: `dueDate < today && !isCompleted`.
 
-One row per completed activity occurrence.
+### LogEntry (`log_entries`)
+
+One independent row per completed activity occurrence.
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | id | int | Auto-increment PK |
-| taskId | int | FK to Task, nullable for ad-hoc log |
-| title | String | Snapshot of task title at completion |
+| taskId | int? | FK to task, nullable for quick log |
+| title | String | Snapshot of activity title |
 | completedAt | DateTime | Timestamp of completion |
-| durationMinutes | int? | Optional tracked duration |
-| notes | String? | Optional completion note |
+| durationMinutes | int? | Reserved, no UI yet |
+| notes | String? | Snapshot of task notes on completion, or quick-log notes |
+
+Deleting a task does **not** delete its historical log entries. Completing a
+task inserts a log entry; reopening a task deletes its associated log entry.
 
 ### Streak
 
-Derived from LogEntry, not stored as mutable state.
+Derived from `log_entries`, never stored.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| currentStreak | int | Consecutive days with >= 1 log up to today/yesterday |
+| currentStreak | int | Consecutive days with >= 1 log, grace until today ends |
 | longestStreak | int | Historical best consecutive-day run |
 | lastActiveDate | DateTime? | Most recent day with a log |
+
+Streak grace rule: the streak stays alive if the most recent activity was
+today or yesterday. A skipped full day breaks it.
 
 ## 7. Features
 
@@ -113,90 +131,127 @@ Derived from LogEntry, not stored as mutable state.
 
 **User stories**
 
-- As a user, I can create a task with a title so I can plan work.
-- As a user, I can mark a task complete so it contributes to my log and streak.
-- As a user, I can edit a task so I can correct or update details.
-- As a user, I can delete a task so my list stays relevant.
-- As a user, I can see overdue, today, and upcoming tasks separately.
+- Create a task with a title, optional notes, and optional due date.
+- Mark a task complete so it contributes to the log and streak.
+- Reopen a completed task, removing its log entry.
+- Edit and delete tasks.
+- See tasks grouped as Overdue, Today, Upcoming, and Completed.
+
+**Planner grouping**
+
+- **Overdue:** `dueDate < today && !isCompleted`.
+- **Today:** due today or no due date, not completed.
+- **Upcoming:** `dueDate > today`, not completed.
+- **Completed:** completed today only.
+
+Ordering is deterministic:
+
+- Overdue: due date ascending (oldest first).
+- Today/Upcoming: due date then `createdAt`.
+- Completed: `completedAt` descending.
 
 **Acceptance criteria**
 
-- Creating a task persists it and shows it in the task list.
-- Marking complete records a `LogEntry` with the completion timestamp.
+- Creating a task persists it and shows it in the correct section.
+- Marking complete records a `LogEntry` transactionally.
 - Editing and deleting update the UI immediately.
 - Empty states explain what to do next.
 
 **Edge cases**
 
-- Very long titles are truncated with a readable ellipsis.
-- Deleting a completed task does not delete its historical log entry.
-- Completing the same task twice should be prevented or clearly handled.
+- Very long titles truncate with a readable ellipsis.
+- Deleting a completed task keeps its historical log entry.
+- Reopening a task removes the log entry created by its completion.
+- Editing an overdue task must not crash the date picker.
 
 ### 7.2 Logging (Activity History)
 
 **User stories**
 
-- As a user, I can see a chronological list of completed activities.
-- As a user, I can filter logs by date so I can review a specific day.
-- As a user, I can log a quick ad-hoc activity without creating a task.
-- As a user, I can delete a log entry if I made a mistake.
+- See a chronological list of completed activities grouped by day.
+- Filter logs by Today, This Week, This Month, or All.
+- Log a quick ad-hoc activity without creating a task.
+- Delete a log entry if a mistake was made.
+
+**Log filters**
+
+- Calendar-based ranges: this week is Monday–Sunday; this month is the current
+  calendar month.
+
+**Quick log**
+
+- Presented as a bottom sheet with a title and optional notes.
+- Completion timestamp is the current time.
+- `durationMinutes` is not editable in this milestone.
 
 **Acceptance criteria**
 
 - Every task completion creates a log entry.
-- Log entries display title, date/time, and optional duration.
+- Log entries display title, date/time, and optional notes.
+- Quick log creates an entry with a nullable `taskId`.
 - Deleting a log entry recalculates streak and stats correctly.
 
 **Edge cases**
 
-- Deleting a log entry should not delete the source task.
+- Deleting a log entry does not delete or reopen the source task.
 - Timezone/date boundaries use the user's local calendar day.
 
 ### 7.3 Streaks (Consistency)
 
 **User stories**
 
-- As a user, I can see my current streak so I stay motivated.
-- As a user, I can see my longest streak so I understand my best run.
-- As a user, a day counts toward my streak when I log at least one activity.
+- See the current streak.
+- See the longest streak.
+- A day counts toward the streak when at least one activity is logged.
 
 **Acceptance criteria**
 
-- Current streak increments when I log activity on a new consecutive day.
-- Current streak resets when a calendar day is skipped.
-- Streak display updates immediately after logging.
+- Current streak increments on a new consecutive day.
+- Current streak resets after a skipped full day.
+- Streak display updates immediately after logging or deleting.
 
 **Edge cases**
 
 - Multiple logs on the same day count as one streak day.
 - Logging after midnight local time starts a new day.
 - A gap of exactly one skipped day breaks the streak.
+- Today with no activity yet does not break the streak.
 
 ### 7.4 Stats (Progress Analytics)
 
 **User stories**
 
-- As a user, I can see total completed activities.
-- As a user, I can see activity per day over a week or month.
-- As a user, I can see completion rate for planned tasks.
-- As a user, I can see my most productive days and average daily completions.
+- See total completed activities (all-time).
+- See completion rate (all-time).
+- See activity per day over a week or month.
+- See average per day and most productive day for the selected range.
+
+**Stats definitions**
+
+- **Completed:** all-time count.
+- **Completion rate:** all-time, `completed tasks ÷ total tasks created`.
+- **Avg / day:** completions in selected range ÷ days in range.
+- **Best day:** weekday with the most completions in the selected range.
+- **Chart:** bar chart for week, line chart for month.
+
+Ranges are calendar-based (current week and current month).
 
 **Acceptance criteria**
 
-- Stats page renders a bar/line chart for a selected range.
-- Summary cards show total completions, current streak, and completion rate.
-- Selecting a different date range updates the chart and aggregates.
+- Stats page renders a chart for the selected range.
+- Summary cards show real, derived values.
+- Changing range updates the chart and range-scoped aggregates.
 
 **Edge cases**
 
-- Empty history shows a friendly empty state, not a broken chart.
-- Aggregate values are computed from logs, never stored (no drift).
+- Empty history shows a friendly empty state.
+- Aggregate values are computed from logs, never stored.
 
 ## 8. Screens & Navigation
 
 | Route | Screen | Purpose |
 | --- | --- | --- |
-| `/` | Home / Planner | Today's tasks and quick actions |
+| `/planner` | Planner | Today's tasks and quick actions |
 | `/log` | Log | Chronological activity history with filters |
 | `/stats` | Stats | Charts and summary analytics |
 | `/task/new` | Task Form | Create task |
@@ -206,51 +261,69 @@ Bottom navigation: Planner, Log, Stats.
 
 ## 9. Persistence Strategy
 
-- Use a single SQLite database with tables `tasks` and `log_entries`.
-- Version the schema with migrations from day one.
+- Single SQLite database with `tasks` and `log_entries` tables.
+- Schema versioned from day one (`version: 1`) with `onCreate`/`onUpgrade`
+  migrations in `core/database/`.
+- SQLite assigns auto-increment primary keys.
 - Repositories abstract database access; UI never touches SQL directly.
-- Keep `database.dart` and migrations in `core/database/`.
+- No seed data on first run.
 
 ## 10. State Management Strategy
 
-- Riverpod providers for:
-  - task list (filtered by today/overdue/upcoming)
-  - log list (filtered by date range)
-  - streak value
-  - stats aggregates
-- Prefer immutable models and computed/derived state for streak and stats.
+- `AsyncNotifier` providers with explicit mutations.
+- Shared `databaseProvider`; feature repositories wrap it.
+- Providers: `plannerProvider`, `logProvider`, `streakProvider`,
+  `statsProvider`.
+- `completeTask` and `reopenTask` run their multi-table writes in a single
+  SQLite transaction.
+- Database is injected through `ProviderScope` overrides, keeping `main()`
+  trivial and enabling in-memory test databases.
 
-## 11. Testing Strategy
+## 11. Date Handling
 
-- Unit tests for streak calculation (most critical logic).
+All calendar-day math is centralized in `core/utils/date_utils.dart` with
+pure helpers for `startOfDay`, `addDays`, `daysBetween`, and `isSameDay`.
+Helpers use calendar arithmetic (constructing new `DateTime` values), never
+`Duration`-based day math, to stay DST-safe.
+
+## 12. Known Bugs to Fix
+
+- **Date picker crash:** editing an overdue task passes an `initialDate`
+  before `firstDate`; allow past dates when editing, but keep new-task
+  validation "today or later".
+- **Dark-mode semantic colors:** `overdue`, `upcoming`, `streakActive`, and
+  chart colors are read as static light consts, so they don't switch in dark
+  mode. Resolve them via a `ThemeExtension` (`AppPalette`) instead.
+
+## 13. Testing Strategy
+
+- Unit tests for streak calculation.
 - Unit tests for stats aggregates.
+- Unit tests for planner grouping and ordering.
+- Unit tests for date utilities.
 - Repository tests using `sqflite_common_ffi`.
-- Widget tests for task creation, completion, and stats rendering.
-- Golden tests optional; keep visual snapshots minimal.
+- Widget tests for task creation, completion, quick log, and stats rendering,
+  using injected in-memory databases.
 
-## 12. Milestones
+## 14. Milestones
 
-1. **Foundation** — project structure, theme, routing, database setup, migrations.
-2. **Planner MVP** — task CRUD and completion flow.
-3. **Logging** — activity history, ad-hoc logging, date filters.
-4. **Streaks** — streak calculation and display.
-5. **Stats** — charts, aggregates, date ranges.
-6. **Polish & QA** — empty states, accessibility, tests, edge-case hardening.
+1. **Database & repositories** — schema, migrations, task/log repositories.
+2. **Domain services** — streak, stats aggregates, planner grouping, date
+   utilities.
+3. **State layer** — `AsyncNotifier` providers and transactional mutations.
+4. **Wire the UI** — connect Planner, Log, and Stats to real providers.
+5. **Quick log** — bottom-sheet quick log and log deletion semantics.
+6. **Bugs & polish** — dark-mode palette extension, date-picker fix, empty
+   states, accessibility.
+7. **Tests & QA** — full targeted test suite; `flutter analyze` and
+   `flutter test` pass.
 
-## 13. Risks & Mitigations
+## 15. Definition of Done (MVP)
 
-| Risk | Mitigation |
-| --- | --- |
-| Date/timezone bugs break streaks | Centralize date handling; use local calendar days; write thorough tests |
-| Schema changes become painful | Use migrations from the start |
-| Scope creep (sync, notifications) | Explicit non-goals; revisit after MVP |
-| Overly complex stats UI | Start with simple cards + one chart |
-
-## 14. Definition of Done (MVP)
-
-- Users can create, edit, complete, and delete tasks.
-- Every completion is recorded in the log.
+- Users can create, edit, complete, reopen, and delete tasks.
+- Every completion is recorded in an independent log entry.
+- Quick log works without a source task.
 - Current and longest streaks calculate correctly across date boundaries.
-- Stats show total completions, completion rate, and activity chart.
+- Stats show all-time totals/rate and range-scoped per-day aggregates.
 - All critical logic has passing tests.
 - `flutter analyze` and `flutter test` pass.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_palette.dart';
 
 class LogEntryTile extends StatelessWidget {
   const LogEntryTile({
@@ -22,6 +22,7 @@ class LogEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final success = AppPalette.of(context).success;
 
     return Dismissible(
       key: ValueKey('$title-$timeLabel'),
@@ -53,7 +54,7 @@ class LogEntryTile extends StatelessWidget {
               color: colorScheme.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.check_circle, color: AppColors.success, size: 20),
+            child: Icon(Icons.check_circle, color: success, size: 20),
           ),
           title: Text(
             title,
@@ -63,7 +64,10 @@ class LogEntryTile extends StatelessWidget {
             ),
           ),
           subtitle: _buildSubtitle(context),
-          trailing: const Icon(Icons.chevron_right, color: AppColors.outline),
+          trailing: Icon(
+            Icons.chevron_right,
+            color: Theme.of(context).colorScheme.outline,
+          ),
         ),
       ),
     );

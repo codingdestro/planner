@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_palette.dart';
 
 class TaskTile extends StatelessWidget {
   const TaskTile({
@@ -109,7 +109,7 @@ class TaskTile extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             color: isOverdue
-                ? AppColors.overdue
+                ? AppPalette.of(context).overdue
                 : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
           maxLines: 1,
@@ -132,6 +132,7 @@ class _CompletionCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final success = AppPalette.of(context).success;
 
     return Tooltip(
       message: isCompleted ? 'Mark as incomplete' : 'Mark as complete',
@@ -146,10 +147,10 @@ class _CompletionCheckbox extends StatelessWidget {
             width: 28,
             height: 28,
             decoration: BoxDecoration(
-              color: isCompleted ? AppColors.success : Colors.transparent,
+              color: isCompleted ? success : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isCompleted ? AppColors.success : colorScheme.outline,
+                color: isCompleted ? success : colorScheme.outline,
                 width: 2,
               ),
             ),

@@ -1,37 +1,29 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../log/application/streak_provider.dart';
+import '../application/stats_provider.dart';
+import '../domain/stats.dart';
+import '../domain/stats_range.dart';
 
-enum StatsRange { week, month }
-
-class _DailyActivity {
-  const _DailyActivity(this.date, this.completions);
-
-  final DateTime date;
-  final int completions;
-}
-
-class StatsScreen extends StatefulWidget {
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
-  State<StatsScreen> createState() => _StatsScreenState();
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
 }
 
-class _StatsScreenState extends State<StatsScreen> {
+class _StatsScreenState extends ConsumerState<StatsScreen> {
   StatsRange _range = StatsRange.week;
-
-  late final List<_DailyActivity> _weekData = _buildWeekData();
-  late final List<_DailyActivity> _monthData = _buildMonthData();
 
   @override
   Widget build(BuildContext context) {
-    final data = _range == StatsRange.week ? _weekData : _monthData;
-    final totalCompletions = data.fold<int>(0, (sum, day) => sum + day.completions);
-    final averagePerDay = data.isEmpty ? 0.0 : totalCompletions / data.length;
+    final statsAsync = ref.watch(statsProvider(_range));
+    final streakAsync = ref.watch(streakProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -52,68 +44,49 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppDimens.screenPadding),
-        children: [
-          _HeroStreakCard(
-            currentStreak: 5,
-            longestStreak: 12,
+      body: statsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => Center(child: Text('Error: $error')),
+        data: (stats) => streakAsync.when(
+          loading: () => _buildStats(stats, currentStreak: 0, longestStreak: 0),
+          error: (_, _) => _buildStats(stats, currentStreak: 0, longestStreak: 0),
+          data: (streak) => _buildStats(
+            stats,
+            currentStreak: streak.currentStreak,
+            longestStreak: streak.longestStreak,
           ),
-          const SizedBox(height: AppDimens.sectionGap),
-          _SummaryGrid(
-            totalCompletions: totalCompletions,
-            completionRate: 0.72,
-            averagePerDay: averagePerDay,
-            mostProductiveDay: _mostProductiveDay(data),
-          ),
-          const SizedBox(height: AppDimens.sectionGap),
-          _ActivityChart(
-            data: data,
-            range: _range,
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  List<_DailyActivity> _buildWeekData() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    const values = [2, 3, 1, 4, 0, 2, 3];
-
-    return List.generate(7, (index) {
-      final dayOffset = 6 - index;
-      return _DailyActivity(
-        today.subtract(Duration(days: dayOffset)),
-        values[index],
-      );
-    });
-  }
-
-  List<_DailyActivity> _buildMonthData() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    return List.generate(30, (index) {
-      final dayOffset = 29 - index;
-      final value = (index * 7 + 3) % 5;
-      return _DailyActivity(
-        today.subtract(Duration(days: dayOffset)),
-        index % 9 == 0 ? 0 : value,
-      );
-    });
-  }
-
-  String _mostProductiveDay(List<_DailyActivity> data) {
-    if (data.every((day) => day.completions == 0)) {
-      return '—';
-    }
-
-    final best = data.reduce(
-      (a, b) => b.completions > a.completions ? b : a,
+  Widget _buildStats(
+    StatsAggregate stats, {
+    required int currentStreak,
+    required int longestStreak,
+  }) {
+    return ListView(
+      padding: const EdgeInsets.all(AppDimens.screenPadding),
+      children: [
+        _HeroStreakCard(
+          currentStreak: currentStreak,
+          longestStreak: longestStreak,
+        ),
+        const SizedBox(height: AppDimens.sectionGap),
+        _SummaryGrid(
+          totalCompletions: stats.totalCompletions,
+          completionRate: stats.completionRate,
+          averagePerDay: stats.averagePerDay,
+          mostProductiveDay: stats.mostProductiveDay == null
+              ? '—'
+              : DateFormat('EEE').format(stats.mostProductiveDay!),
+        ),
+        const SizedBox(height: AppDimens.sectionGap),
+        _ActivityChart(data: stats.dailyActivity, range: _range),
+      ],
     );
-    return DateFormat('EEE').format(best.date);
   }
+
 }
 
 class _HeroStreakCard extends StatelessWidget {
@@ -128,6 +101,7 @@ class _HeroStreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final palette = AppPalette.of(context);
 
     return Card(
       child: Container(
@@ -137,7 +111,7 @@ class _HeroStreakCard extends StatelessWidget {
           gradient: LinearGradient(
             colors: [
               colorScheme.primary.withValues(alpha: 0.9),
-              AppColors.streakActive,
+              palette.streakActive,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -155,7 +129,7 @@ class _HeroStreakCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$currentStreak day streak',
+                  '$currentStreak completed',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -163,7 +137,7 @@ class _HeroStreakCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Longest: $longestStreak days',
+                  'Best day: $longestStreak',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withValues(alpha: 0.85),
                       ),
@@ -287,7 +261,7 @@ class _ActivityChart extends StatelessWidget {
     required this.range,
   });
 
-  final List<_DailyActivity> data;
+  final List<DailyActivity> data;
   final StatsRange range;
 
   @override
@@ -312,7 +286,7 @@ class _ActivityChart extends StatelessWidget {
             Text(
               range == StatsRange.week
                   ? 'Daily activity (7 days)'
-                  : 'Daily activity (30 days)',
+                  : 'Daily activity (${data.length} days)',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),

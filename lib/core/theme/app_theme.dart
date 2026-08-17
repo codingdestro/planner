@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_palette.dart';
 
 abstract final class AppTheme {
   static ThemeData get light => _buildTheme(
@@ -16,6 +17,7 @@ abstract final class AppTheme {
           outline: AppColors.outline,
         ),
         scaffoldBackgroundColor: AppColors.background,
+        palette: AppPalette.light,
       );
 
   static ThemeData get dark => _buildTheme(
@@ -31,16 +33,19 @@ abstract final class AppTheme {
           outline: AppColors.outlineDark,
         ),
         scaffoldBackgroundColor: AppColors.backgroundDark,
+        palette: AppPalette.dark,
       );
 
   static ThemeData _buildTheme({
     required ColorScheme colorScheme,
     required Color scaffoldBackgroundColor,
+    required AppPalette palette,
   }) {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBackgroundColor,
+      extensions: [palette],
     );
 
     return base.copyWith(

@@ -6,8 +6,10 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/streak_badge.dart';
 import '../../../shared/widgets/task_tile.dart';
-import '../application/planner_controller.dart';
-import '../domain/planner_models.dart';
+import '../../log/application/streak_provider.dart';
+import '../application/planner_provider.dart';
+import '../domain/planner_grouping.dart';
+import '../domain/task.dart';
 import 'task_form_screen.dart';
 
 class PlannerScreen extends ConsumerStatefulWidget {
@@ -20,70 +22,103 @@ class PlannerScreen extends ConsumerStatefulWidget {
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   @override
   Widget build(BuildContext context) {
-    final tasks = ref.watch(plannerProvider).tasks;
-
-    final overdue = tasks.where((task) => task.isOverdue && !task.isCompleted).toList();
-    final today = tasks.where((task) => !task.isOverdue && !task.isCompleted).toList();
-    final completed = tasks.where((task) => task.isCompleted).toList();
+    final tasksAsync = ref.watch(plannerProvider);
+    final streakAsync = ref.watch(streakProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Planner'),
+            const Text('Planner'),
             Text(
               'Today, ${DateFormat('MMM d').format(DateTime.now())}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: AppDimens.md),
-            child: Center(child: StreakBadge(streak: 3)),
+            padding: const EdgeInsets.only(right: AppDimens.md),
+            child: Center(
+              child: streakAsync.when(
+                data: (streak) => StreakBadge(streak: streak.currentStreak),
+                loading: () => const StreakBadge(streak: 0),
+                error: (_, _) => const StreakBadge(streak: 0),
+              ),
+            ),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppDimens.screenPadding),
-        children: [
-          if (overdue.isNotEmpty) ...[
-            _SectionHeader(title: 'Overdue', color: Theme.of(context).colorScheme.error),
-            ...overdue.map((task) => _buildTile(task)),
-            const SizedBox(height: AppDimens.sectionGap),
-          ],
-          _SectionHeader(title: 'Today', color: Theme.of(context).colorScheme.primary),
-          if (today.isEmpty && completed.isEmpty)
-            const _EmptyPlanner()
-          else ...[
-            ...today.map((task) => _buildTile(task)),
-          ],
-          if (completed.isNotEmpty) ...[
-            const SizedBox(height: AppDimens.sectionGap),
-            _SectionHeader(title: 'Completed', color: Theme.of(context).colorScheme.outline),
-            ...completed.map((task) => _buildTile(task)),
-          ],
-          const SizedBox(height: 80),
-        ],
+      body: tasksAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => _ErrorState(message: error.toString()),
+        data: (tasks) => _buildTaskList(tasks),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openNewTaskForm(),
+        onPressed: _openNewTaskForm,
         tooltip: 'Add task',
         child: const Icon(Icons.add),
       ),
     );
   }
 
-  Widget _buildTile(PlannerTask task) {
+  Widget _buildTaskList(List<Task> tasks) {
+    final sections = PlannerGrouping.group(tasks, DateTime.now());
+
+    return ListView(
+      padding: const EdgeInsets.all(AppDimens.screenPadding),
+      children: [
+        if (sections.overdue.isNotEmpty) ...[
+          _SectionHeader(
+            title: 'Overdue',
+            color: Theme.of(context).colorScheme.error,
+          ),
+          ...sections.overdue.map(_buildTile),
+          const SizedBox(height: AppDimens.sectionGap),
+        ],
+        _SectionHeader(
+          title: 'Today',
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        if (sections.today.isEmpty &&
+            sections.upcoming.isEmpty &&
+            sections.completed.isEmpty)
+          const _EmptyPlanner()
+        else ...[
+          ...sections.today.map(_buildTile),
+          if (sections.upcoming.isNotEmpty) ...[
+            const SizedBox(height: AppDimens.sectionGap),
+            _SectionHeader(
+              title: 'Upcoming',
+              color: Theme.of(context).colorScheme.outline,
+            ),
+            ...sections.upcoming.map(_buildTile),
+          ],
+        ],
+        if (sections.completed.isNotEmpty) ...[
+          const SizedBox(height: AppDimens.sectionGap),
+          _SectionHeader(
+            title: 'Completed',
+            color: Theme.of(context).colorScheme.outline,
+          ),
+          ...sections.completed.map(_buildTile),
+        ],
+        const SizedBox(height: 80),
+      ],
+    );
+  }
+
+  Widget _buildTile(Task task) {
+    final today = DateTime.now();
     return Padding(
       padding: const EdgeInsets.only(bottom: AppDimens.listItemGap),
       child: TaskTile(
         title: task.title,
         notes: task.notes,
         isCompleted: task.isCompleted,
-        isOverdue: task.isOverdue,
-        dueLabel: task.dueLabel,
+        isOverdue: task.isOverdueOn(today),
+        dueLabel: _dueLabel(task),
         onComplete: () => _toggleComplete(task),
         onTap: () => _openEditTaskForm(task),
         onEdit: () => _openEditTaskForm(task),
@@ -92,18 +127,33 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     );
   }
 
-  void _toggleComplete(PlannerTask task) {
-    ref.read(plannerProvider.notifier).toggleComplete(task.id);
-    final nowCompleted = !task.isCompleted;
+  String _dueLabel(Task task) {
+    final due = task.dueDate;
+    if (due == null) {
+      return 'No due date';
+    }
+    return DateFormat('MMM d').format(due);
+  }
+
+  void _toggleComplete(Task task) {
+    final notifier = ref.read(plannerProvider.notifier);
+    final now = DateTime.now();
+    if (task.isCompleted) {
+      notifier.reopenTask(id: task.id, now: now);
+      _showSnack(task.isCompleted ? 'Task reopened' : 'Task completed');
+    } else {
+      notifier.completeTask(id: task.id, completedAt: now);
+      _showSnack(task.isCompleted ? 'Task reopened' : 'Task completed');
+    }
+  }
+
+  void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(nowCompleted ? 'Task completed' : 'Task reopened'),
-        duration: const Duration(seconds: 2),
-      ),
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
     );
   }
 
-  void _deleteTask(PlannerTask task) {
+  void _deleteTask(Task task) {
     ref.read(plannerProvider.notifier).deleteTask(task.id);
   }
 
@@ -114,18 +164,19 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       return;
     }
 
-    ref.read(plannerProvider.notifier).addTask(
+    await ref.read(plannerProvider.notifier).createTask(
           title: result.title,
-          notes: result.notes,
+          notes: result.notes ?? '',
           dueDate: result.dueDate,
         );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Task "${result.title}" created')),
-    );
+    if (!mounted) {
+      return;
+    }
+    _showSnack('Task "${result.title}" created');
   }
 
-  Future<void> _openEditTaskForm(PlannerTask task) async {
+  Future<void> _openEditTaskForm(Task task) async {
     final result = await context.push<TaskFormResult>(
       '/task/${task.id}/edit',
       extra: TaskFormArgs(
@@ -139,16 +190,17 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       return;
     }
 
-    ref.read(plannerProvider.notifier).updateTask(
-          taskId: task.id,
+    await ref.read(plannerProvider.notifier).updateTask(
+          id: task.id,
           title: result.title,
-          notes: result.notes,
+          notes: result.notes ?? '',
           dueDate: result.dueDate,
         );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Task "${result.title}" updated')),
-    );
+    if (!mounted) {
+      return;
+    }
+    _showSnack('Task "${result.title}" updated');
   }
 }
 
@@ -204,6 +256,22 @@ class _EmptyPlanner extends StatelessWidget {
                 ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimens.xl),
+        child: Text('Something went wrong: $message'),
       ),
     );
   }

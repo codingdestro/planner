@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/utils/app_date_utils.dart';
 import '../../../shared/widgets/log_entry_tile.dart';
-import '../../planner/application/planner_controller.dart';
-import '../../planner/domain/planner_models.dart';
+import '../../log/application/log_provider.dart';
+import '../../log/domain/log_entry.dart';
 
 enum LogFilter { today, week, month, all }
 
@@ -22,9 +22,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final entries = ref.watch(plannerProvider).logEntries;
-    final filtered = _filterEntries(entries, _filter);
-    final grouped = _groupByDay(filtered);
+    final entriesAsync = ref.watch(logProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -32,7 +30,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
         actions: [
           IconButton(
             tooltip: 'Quick log',
-            onPressed: _showQuickLogPlaceholder,
+            onPressed: _showQuickLogSheet,
             icon: const Icon(Icons.playlist_add),
           ),
           const SizedBox(width: AppDimens.sm),
@@ -45,25 +43,34 @@ class _LogScreenState extends ConsumerState<LogScreen> {
             onSelected: (filter) => setState(() => _filter = filter),
           ),
           Expanded(
-            child: grouped.isEmpty
-                ? const _EmptyLog()
-                : ListView(
-                    padding: const EdgeInsets.all(AppDimens.screenPadding),
-                    children: [
-                      for (final group in grouped.entries) ...[
-                        _DayHeader(label: group.key),
-                        ...group.value.map(
-                          (entry) => Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppDimens.listItemGap,
-                            ),
-                            child: _buildEntry(entry),
+            child: entriesAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => Center(child: Text('Error: $error')),
+              data: (entries) {
+                final filtered = _filterEntries(entries, _filter);
+                final grouped = _groupByDay(filtered);
+                if (grouped.isEmpty) {
+                  return const _EmptyLog();
+                }
+                return ListView(
+                  padding: const EdgeInsets.all(AppDimens.screenPadding),
+                  children: [
+                    for (final group in grouped.entries) ...[
+                      _DayHeader(label: group.key),
+                      ...group.value.map(
+                        (entry) => Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppDimens.listItemGap,
                           ),
+                          child: _buildEntry(entry),
                         ),
-                        const SizedBox(height: AppDimens.sectionGap),
-                      ],
+                      ),
+                      const SizedBox(height: AppDimens.sectionGap),
                     ],
-                  ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -83,16 +90,11 @@ class _LogScreenState extends ConsumerState<LogScreen> {
   }
 
   List<LogEntry> _filterEntries(List<LogEntry> entries, LogFilter filter) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = AppDateUtils.startOfDay(DateTime.now());
 
     return entries.where((entry) {
-      final day = DateTime(
-        entry.completedAt.year,
-        entry.completedAt.month,
-        entry.completedAt.day,
-      );
-      final daysAgo = today.difference(day).inDays;
+      final day = AppDateUtils.startOfDay(entry.completedAt);
+      final daysAgo = AppDateUtils.daysBetween(day, today);
 
       switch (filter) {
         case LogFilter.today:
@@ -110,24 +112,19 @@ class _LogScreenState extends ConsumerState<LogScreen> {
 
   Map<String, List<LogEntry>> _groupByDay(List<LogEntry> entries) {
     final grouped = <String, List<LogEntry>>{};
+    final today = AppDateUtils.startOfDay(DateTime.now());
+    final yesterday = AppDateUtils.addDays(today, -1);
+    final tomorrow = AppDateUtils.addDays(today, 1);
 
     for (final entry in entries) {
-      final day = DateTime(
-        entry.completedAt.year,
-        entry.completedAt.month,
-        entry.completedAt.day,
-      );
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
-      final tomorrow = today.add(const Duration(days: 1));
-      final yesterday = today.subtract(const Duration(days: 1));
+      final day = AppDateUtils.startOfDay(entry.completedAt);
 
       final String label;
-      if (day == today) {
+      if (AppDateUtils.isSameDay(day, today)) {
         label = 'Today';
-      } else if (day == yesterday) {
+      } else if (AppDateUtils.isSameDay(day, yesterday)) {
         label = 'Yesterday';
-      } else if (day == tomorrow) {
+      } else if (AppDateUtils.isSameDay(day, tomorrow)) {
         label = 'Tomorrow';
       } else {
         label = DateFormat('EEEE, MMM d').format(day);
@@ -139,16 +136,135 @@ class _LogScreenState extends ConsumerState<LogScreen> {
     return grouped;
   }
 
-  void _deleteEntry(LogEntry entry) {
-    ref.read(plannerProvider.notifier).toggleComplete(entry.taskId);
+  Future<void> _deleteEntry(LogEntry entry) async {
+    await ref.read(logProvider.notifier).deleteEntry(entry.id);
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Log entry deleted')),
     );
   }
 
-  void _showQuickLogPlaceholder() {
+  Future<void> _showQuickLogSheet() async {
+    final result = await showModalBottomSheet<QuickLogResult>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const QuickLogSheet(),
+    );
+
+    if (result == null || !mounted) {
+      return;
+    }
+
+    await ref.read(logProvider.notifier).createQuickLog(
+          title: result.title,
+          notes: result.notes,
+        );
+
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Quick log coming in a later milestone')),
+      SnackBar(content: Text('Logged "${result.title}"')),
+    );
+  }
+}
+
+class QuickLogResult {
+  const QuickLogResult({required this.title, this.notes});
+
+  final String title;
+  final String? notes;
+}
+
+class QuickLogSheet extends StatefulWidget {
+  const QuickLogSheet({super.key});
+
+  @override
+  State<QuickLogSheet> createState() => _QuickLogSheetState();
+}
+
+class _QuickLogSheetState extends State<QuickLogSheet> {
+  final _titleController = TextEditingController();
+  final _notesController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppDimens.screenPadding,
+        AppDimens.screenPadding,
+        AppDimens.screenPadding,
+        bottomInset + AppDimens.screenPadding,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Quick log', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: AppDimens.md),
+            TextFormField(
+              controller: _titleController,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Activity',
+                hintText: 'What did you get done?',
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Activity is required';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppDimens.md),
+            TextFormField(
+              controller: _notesController,
+              textCapitalization: TextCapitalization.sentences,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Notes',
+                hintText: 'Optional',
+                alignLabelWithHint: true,
+              ),
+            ),
+            const SizedBox(height: AppDimens.lg),
+            FilledButton(
+              onPressed: _save,
+              child: const Text('Log activity'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    Navigator.of(context).pop(
+      QuickLogResult(
+        title: _titleController.text.trim(),
+        notes: _notesController.text.trim().isEmpty
+            ? null
+            : _notesController.text.trim(),
+      ),
     );
   }
 }
@@ -208,7 +324,7 @@ class _DayHeader extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.upcoming,
+              color: Theme.of(context).colorScheme.outline,
               fontWeight: FontWeight.w600,
             ),
       ),
