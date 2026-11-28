@@ -40,6 +40,13 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/.gradle/
+/android/.kotlin/
+**/local.properties
+**/DerivedData/
+**/Pods/
+**/Flutter/ephemeral/
+**/flutter/ephemeral/
 /coverage/
 
 # Symbolication related
@@ -94,10 +101,7 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
-# Logs and databases
-*.sql
-*.sqlite
-*.db
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
