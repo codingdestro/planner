@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/log/data/log_repository.dart';
+import '../../features/notes/data/note_repository.dart';
 import '../../features/planner/data/planner_repository.dart';
 import '../../features/planner/data/task_repository.dart';
 import 'database_provider.dart';
@@ -15,7 +16,14 @@ final logRepositoryProvider = FutureProvider<LogRepository>((ref) async {
   return LogRepository(db);
 });
 
-final plannerRepositoryProvider = FutureProvider<PlannerRepository>((ref) async {
+final plannerRepositoryProvider = FutureProvider<PlannerRepository>((
+  ref,
+) async {
   final db = await ref.watch(databaseProvider.future);
   return PlannerRepository(db);
+});
+
+final noteRepositoryProvider = FutureProvider<NoteRepository>((ref) async {
+  final db = await ref.watch(databaseProvider.future);
+  return NoteRepository(db);
 });

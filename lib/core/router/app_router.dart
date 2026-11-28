@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/log/presentation/log_screen.dart';
+import '../../features/notes/presentation/note_editor_screen.dart';
+import '../../features/notes/presentation/notes_screen.dart';
 import '../../features/planner/presentation/planner_screen.dart';
 import '../../features/planner/presentation/task_form_screen.dart';
 import '../../features/stats/presentation/stats_screen.dart';
@@ -39,6 +41,11 @@ class _AppShellState extends State<_AppShell> {
             label: 'Planner',
           ),
           NavigationDestination(
+            icon: Icon(Icons.notes_outlined),
+            selectedIcon: Icon(Icons.notes),
+            label: 'Notes',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.history_outlined),
             selectedIcon: Icon(Icons.history),
             label: 'Log',
@@ -66,9 +73,13 @@ abstract final class AppRouter {
       GoRoute(
         path: '/task/:id/edit',
         name: 'task-edit',
-        builder: (context, state) => TaskFormScreen(
-          args: state.extra as TaskFormArgs?,
-        ),
+        builder: (context, state) =>
+            TaskFormScreen(args: state.extra as TaskFormArgs?),
+      ),
+      GoRoute(
+        path: '/note/new',
+        name: 'note-new',
+        builder: (context, state) => const NoteEditorScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -80,6 +91,24 @@ abstract final class AppRouter {
                 path: '/planner',
                 name: 'planner',
                 builder: (context, state) => const PlannerScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/notes',
+                name: 'notes',
+                builder: (context, state) => const NotesScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    name: 'note-detail',
+                    builder: (context, state) => NoteDetailScreen(
+                      noteId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
