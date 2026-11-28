@@ -20,10 +20,12 @@ class PlannerScreen extends ConsumerStatefulWidget {
 }
 
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
+  final _todayDateFormat = DateFormat('MMM d');
+  final _dueDateFormat = DateFormat('MMM d');
+
   @override
   Widget build(BuildContext context) {
     final tasksAsync = ref.watch(plannerProvider);
-    final streakAsync = ref.watch(streakProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -32,21 +34,15 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
           children: [
             const Text('Planner'),
             Text(
-              'Today, ${DateFormat('MMM d').format(DateTime.now())}',
+              'Today, ${_todayDateFormat.format(DateTime.now())}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),
-        actions: [
+        actions: const [
           Padding(
-            padding: const EdgeInsets.only(right: AppDimens.md),
-            child: Center(
-              child: streakAsync.when(
-                data: (streak) => StreakBadge(streak: streak.currentStreak),
-                loading: () => const StreakBadge(streak: 0),
-                error: (_, _) => const StreakBadge(streak: 0),
-              ),
-            ),
+            padding: EdgeInsets.only(right: AppDimens.md),
+            child: Center(child: _PlannerStreakAction()),
           ),
         ],
       ),
@@ -65,47 +61,81 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
 
   Widget _buildTaskList(List<Task> tasks) {
     final sections = PlannerGrouping.group(tasks, DateTime.now());
+    final rows = <_PlannerSection>[];
 
-    return ListView(
-      padding: const EdgeInsets.all(AppDimens.screenPadding),
-      children: [
-        if (sections.overdue.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Overdue',
-            color: Theme.of(context).colorScheme.error,
-          ),
-          ...sections.overdue.map(_buildTile),
-          const SizedBox(height: AppDimens.sectionGap),
-        ],
-        _SectionHeader(
-          title: 'Today',
-          color: Theme.of(context).colorScheme.primary,
+    if (sections.overdue.isNotEmpty) {
+      rows.add(
+        _PlannerSection(
+          title: 'Overdue',
+          color: Theme.of(context).colorScheme.error,
+          tasks: sections.overdue,
         ),
-        if (sections.today.isEmpty &&
+      );
+    }
+    rows.add(
+      _PlannerSection(
+        title: 'Today',
+        color: Theme.of(context).colorScheme.primary,
+        tasks: sections.today,
+        gapBefore: sections.overdue.isNotEmpty,
+        showEmptyState:
+            sections.today.isEmpty &&
             sections.upcoming.isEmpty &&
-            sections.completed.isEmpty)
-          const _EmptyPlanner()
-        else ...[
-          ...sections.today.map(_buildTile),
-          if (sections.upcoming.isNotEmpty) ...[
-            const SizedBox(height: AppDimens.sectionGap),
-            _SectionHeader(
-              title: 'Upcoming',
-              color: Theme.of(context).colorScheme.outline,
-            ),
-            ...sections.upcoming.map(_buildTile),
-          ],
-        ],
-        if (sections.completed.isNotEmpty) ...[
-          const SizedBox(height: AppDimens.sectionGap),
-          _SectionHeader(
-            title: 'Completed',
-            color: Theme.of(context).colorScheme.outline,
-          ),
-          ...sections.completed.map(_buildTile),
-        ],
-        const SizedBox(height: 80),
-      ],
+            sections.completed.isEmpty,
+      ),
+    );
+    if (sections.upcoming.isNotEmpty) {
+      rows.add(
+        _PlannerSection(
+          title: 'Upcoming',
+          color: Theme.of(context).colorScheme.outline,
+          tasks: sections.upcoming,
+          gapBefore: true,
+        ),
+      );
+    }
+    if (sections.completed.isNotEmpty) {
+      rows.add(
+        _PlannerSection(
+          title: 'Completed',
+          color: Theme.of(context).colorScheme.outline,
+          tasks: sections.completed,
+          gapBefore: true,
+        ),
+      );
+    }
+
+    final itemCount = rows.fold<int>(1, (count, row) => count + row.itemCount);
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(AppDimens.screenPadding),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        var rowIndex = index;
+        for (final section in rows) {
+          if (rowIndex >= section.itemCount) {
+            rowIndex -= section.itemCount;
+            continue;
+          }
+
+          if (section.gapBefore) {
+            if (rowIndex == 0) {
+              return const SizedBox(height: AppDimens.sectionGap);
+            }
+            rowIndex--;
+          }
+          if (rowIndex == 0) {
+            return _SectionHeader(title: section.title, color: section.color);
+          }
+          rowIndex--;
+          if (section.showEmptyState) {
+            return const _EmptyPlanner();
+          }
+          return _buildTile(section.tasks[rowIndex]);
+        }
+
+        return const SizedBox(height: 80);
+      },
     );
   }
 
@@ -132,7 +162,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     if (due == null) {
       return 'No due date';
     }
-    return DateFormat('MMM d').format(due);
+    return _dueDateFormat.format(due);
   }
 
   void _toggleComplete(Task task) {
@@ -164,7 +194,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       return;
     }
 
-    await ref.read(plannerProvider.notifier).createTask(
+    await ref
+        .read(plannerProvider.notifier)
+        .createTask(
           title: result.title,
           notes: result.notes ?? '',
           dueDate: result.dueDate,
@@ -190,7 +222,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       return;
     }
 
-    await ref.read(plannerProvider.notifier).updateTask(
+    await ref
+        .read(plannerProvider.notifier)
+        .updateTask(
           id: task.id,
           title: result.title,
           notes: result.notes ?? '',
@@ -202,6 +236,39 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     }
     _showSnack('Task "${result.title}" updated');
   }
+}
+
+class _PlannerStreakAction extends ConsumerWidget {
+  const _PlannerStreakAction();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final streakAsync = ref.watch(streakProvider);
+    return streakAsync.when(
+      data: (streak) => StreakBadge(streak: streak.currentStreak),
+      loading: () => const StreakBadge(streak: 0),
+      error: (_, _) => const StreakBadge(streak: 0),
+    );
+  }
+}
+
+class _PlannerSection {
+  const _PlannerSection({
+    required this.title,
+    required this.color,
+    required this.tasks,
+    this.gapBefore = false,
+    this.showEmptyState = false,
+  });
+
+  final String title;
+  final Color color;
+  final List<Task> tasks;
+  final bool gapBefore;
+  final bool showEmptyState;
+
+  int get itemCount =>
+      (gapBefore ? 1 : 0) + 1 + (showEmptyState ? 1 : tasks.length);
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -216,10 +283,8 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppDimens.sm),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -243,17 +308,13 @@ class _EmptyPlanner extends StatelessWidget {
         children: [
           Icon(Icons.event_available, size: 48, color: colorScheme.primary),
           const SizedBox(height: AppDimens.md),
-          Text(
-            'No tasks yet',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('No tasks yet', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppDimens.sm),
           Text(
             'Add your first task to start planning.',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.6)),
           ),
         ],
       ),

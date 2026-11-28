@@ -52,22 +52,39 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                 if (grouped.isEmpty) {
                   return const _EmptyLog();
                 }
-                return ListView(
+                var itemCount = 0;
+                final groupEndIndices = <int>[];
+                for (final group in grouped) {
+                  itemCount += group.entries.length + 2;
+                  groupEndIndices.add(itemCount);
+                }
+
+                return ListView.builder(
                   padding: const EdgeInsets.all(AppDimens.screenPadding),
-                  children: [
-                    for (final group in grouped.entries) ...[
-                      _DayHeader(label: group.key),
-                      ...group.value.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppDimens.listItemGap,
-                          ),
-                          child: _buildEntry(entry),
-                        ),
+                  itemCount: itemCount,
+                  itemBuilder: (context, index) {
+                    final groupIndex = _findGroupIndex(groupEndIndices, index);
+                    final groupStart = groupIndex == 0
+                        ? 0
+                        : groupEndIndices[groupIndex - 1];
+                    final group = grouped[groupIndex];
+                    final indexInGroup = index - groupStart;
+
+                    if (indexInGroup == 0) {
+                      return _DayHeader(label: group.label);
+                    }
+                    if (indexInGroup == group.entries.length + 1) {
+                      return const SizedBox(height: AppDimens.sectionGap);
+                    }
+
+                    final entry = group.entries[indexInGroup - 1];
+                    return Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppDimens.listItemGap,
                       ),
-                      const SizedBox(height: AppDimens.sectionGap),
-                    ],
-                  ],
+                      child: _buildEntry(entry),
+                    );
+                  },
                 );
               },
             ),
@@ -75,6 +92,20 @@ class _LogScreenState extends ConsumerState<LogScreen> {
         ],
       ),
     );
+  }
+
+  int _findGroupIndex(List<int> endIndices, int itemIndex) {
+    var low = 0;
+    var high = endIndices.length;
+    while (low < high) {
+      final middle = (low + high) ~/ 2;
+      if (itemIndex < endIndices[middle]) {
+        high = middle;
+      } else {
+        low = middle + 1;
+      }
+    }
+    return low;
   }
 
   Widget _buildEntry(LogEntry entry) {
@@ -90,6 +121,11 @@ class _LogScreenState extends ConsumerState<LogScreen> {
   }
 
   List<LogEntry> _filterEntries(List<LogEntry> entries, LogFilter filter) {
+    if (filter == LogFilter.all) {
+      // The repository returns entries in descending completion-time order.
+      return entries;
+    }
+
     final today = AppDateUtils.startOfDay(DateTime.now());
 
     return entries.where((entry) {
@@ -106,19 +142,23 @@ class _LogScreenState extends ConsumerState<LogScreen> {
         case LogFilter.all:
           return true;
       }
-    }).toList()
-      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    }).toList();
   }
 
-  Map<String, List<LogEntry>> _groupByDay(List<LogEntry> entries) {
-    final grouped = <String, List<LogEntry>>{};
+  List<_LogGroup> _groupByDay(List<LogEntry> entries) {
+    final byDate = <DateTime, List<LogEntry>>{};
     final today = AppDateUtils.startOfDay(DateTime.now());
     final yesterday = AppDateUtils.addDays(today, -1);
     final tomorrow = AppDateUtils.addDays(today, 1);
 
     for (final entry in entries) {
       final day = AppDateUtils.startOfDay(entry.completedAt);
+      byDate.putIfAbsent(day, () => []).add(entry);
+    }
 
+    final dateFormat = DateFormat('EEEE, MMM d');
+    return byDate.entries.map((group) {
+      final day = group.key;
       final String label;
       if (AppDateUtils.isSameDay(day, today)) {
         label = 'Today';
@@ -127,13 +167,11 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       } else if (AppDateUtils.isSameDay(day, tomorrow)) {
         label = 'Tomorrow';
       } else {
-        label = DateFormat('EEEE, MMM d').format(day);
+        label = dateFormat.format(day);
       }
 
-      grouped.putIfAbsent(label, () => []).add(entry);
-    }
-
-    return grouped;
+      return _LogGroup(label: label, entries: group.value);
+    }).toList();
   }
 
   Future<void> _deleteEntry(LogEntry entry) async {
@@ -141,9 +179,8 @@ class _LogScreenState extends ConsumerState<LogScreen> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Log entry deleted')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Log entry deleted')));
   }
 
   Future<void> _showQuickLogSheet() async {
@@ -157,18 +194,23 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       return;
     }
 
-    await ref.read(logProvider.notifier).createQuickLog(
-          title: result.title,
-          notes: result.notes,
-        );
+    await ref
+        .read(logProvider.notifier)
+        .createQuickLog(title: result.title, notes: result.notes);
 
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Logged "${result.title}"')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Logged "${result.title}"')));
   }
+}
+
+class _LogGroup {
+  const _LogGroup({required this.label, required this.entries});
+
+  final String label;
+  final List<LogEntry> entries;
 }
 
 class QuickLogResult {
@@ -243,10 +285,7 @@ class _QuickLogSheetState extends State<QuickLogSheet> {
               ),
             ),
             const SizedBox(height: AppDimens.lg),
-            FilledButton(
-              onPressed: _save,
-              child: const Text('Log activity'),
-            ),
+            FilledButton(onPressed: _save, child: const Text('Log activity')),
           ],
         ),
       ),
@@ -324,9 +363,9 @@ class _DayHeader extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.outline,
-              fontWeight: FontWeight.w600,
-            ),
+          color: Theme.of(context).colorScheme.outline,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -347,14 +386,17 @@ class _EmptyLog extends StatelessWidget {
           children: [
             Icon(Icons.history, size: 48, color: colorScheme.primary),
             const SizedBox(height: AppDimens.md),
-            Text('No activity yet', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'No activity yet',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppDimens.sm),
             Text(
               'Completed tasks will show up here.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.6),
-                  ),
+                color: colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
             ),
           ],
         ),

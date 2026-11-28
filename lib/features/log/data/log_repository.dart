@@ -16,6 +16,18 @@ class LogRepository {
     return rows.map(_fromRow).toList();
   }
 
+  Future<List<DateTime>> getSortedActivityDays() async {
+    final rows = await _db.rawQuery('''
+      SELECT date(completed_at / 1000.0, 'unixepoch', 'localtime') AS activity_day
+      FROM ${AppDatabase.logEntriesTable}
+      GROUP BY activity_day
+      ORDER BY activity_day ASC
+    ''');
+    return rows
+        .map((row) => DateTime.parse(row['activity_day'] as String))
+        .toList();
+  }
+
   Future<LogEntry> create({
     required String title,
     required DateTime completedAt,
@@ -68,8 +80,9 @@ class LogRepository {
       id: row['id'] as int,
       taskId: row['task_id'] as int?,
       title: row['title'] as String,
-      completedAt:
-          DateTime.fromMillisecondsSinceEpoch(row['completed_at'] as int),
+      completedAt: DateTime.fromMillisecondsSinceEpoch(
+        row['completed_at'] as int,
+      ),
       durationMinutes: duration,
       notes: row['notes'] as String?,
     );

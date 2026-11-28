@@ -9,10 +9,8 @@ class TaskRepository {
   final DatabaseExecutor _db;
 
   Future<List<Task>> getAll() async {
-    final rows = await _db.query(
-      AppDatabase.tasksTable,
-      orderBy: 'created_at ASC',
-    );
+    // PlannerGrouping provides the display order after loading the tasks.
+    final rows = await _db.query(AppDatabase.tasksTable);
     return rows.map(_fromRow).toList();
   }
 
@@ -39,7 +37,9 @@ class TaskRepository {
     final id = await _db.insert(AppDatabase.tasksTable, {
       'title': title,
       'notes': notes,
-      'due_date': dueDate == null ? null : _dayOnly(dueDate).millisecondsSinceEpoch,
+      'due_date': dueDate == null
+          ? null
+          : _dayOnly(dueDate).millisecondsSinceEpoch,
       'is_completed': 0,
       'completed_at': null,
       'created_at': timestamp,
@@ -76,7 +76,9 @@ class TaskRepository {
       {
         'title': title,
         'notes': notes,
-        'due_date': dueDate == null ? null : _dayOnly(dueDate).millisecondsSinceEpoch,
+        'due_date': dueDate == null
+            ? null
+            : _dayOnly(dueDate).millisecondsSinceEpoch,
         'updated_at': timestamp,
       },
       where: 'id = ?',
@@ -102,11 +104,7 @@ class TaskRepository {
     final timestamp = completedAt.millisecondsSinceEpoch;
     await _db.update(
       AppDatabase.tasksTable,
-      {
-        'is_completed': 1,
-        'completed_at': timestamp,
-        'updated_at': timestamp,
-      },
+      {'is_completed': 1, 'completed_at': timestamp, 'updated_at': timestamp},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -118,18 +116,11 @@ class TaskRepository {
     return task;
   }
 
-  Future<Task> reopen({
-    required int id,
-    required DateTime now,
-  }) async {
+  Future<Task> reopen({required int id, required DateTime now}) async {
     final timestamp = now.millisecondsSinceEpoch;
     await _db.update(
       AppDatabase.tasksTable,
-      {
-        'is_completed': 0,
-        'completed_at': null,
-        'updated_at': timestamp,
-      },
+      {'is_completed': 0, 'completed_at': null, 'updated_at': timestamp},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -142,11 +133,7 @@ class TaskRepository {
   }
 
   Future<void> delete(int id) async {
-    await _db.delete(
-      AppDatabase.tasksTable,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await _db.delete(AppDatabase.tasksTable, where: 'id = ?', whereArgs: [id]);
   }
 
   DateTime _dayOnly(DateTime date) => DateTime(date.year, date.month, date.day);

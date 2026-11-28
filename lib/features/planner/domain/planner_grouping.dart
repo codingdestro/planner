@@ -19,42 +19,40 @@ abstract final class PlannerGrouping {
   static PlannerSections group(List<Task> tasks, DateTime now) {
     final today = AppDateUtils.startOfDay(now);
 
-    final overdue = tasks
-        .where((task) => task.isOverdueOn(today))
-        .toList()
-      ..sort((a, b) => _compareNullable(a.dueDate, b.dueDate));
+    final overdue = <Task>[];
+    final todayTasks = <Task>[];
+    final upcoming = <Task>[];
+    final completed = <Task>[];
 
-    final todayTasks = tasks
-        .where((task) {
-          if (task.isCompleted) {
-            return false;
-          }
-          final due = task.dueDate;
-          return due == null || AppDateUtils.isSameDay(due, today);
-        })
-        .toList()
-      ..sort(_compareTask);
+    for (final task in tasks) {
+      if (task.isCompleted) {
+        final completedAt = task.completedAt;
+        if (completedAt != null && _isSameDay(completedAt, today)) {
+          completed.add(task);
+        }
+        continue;
+      }
 
-    final upcoming = tasks
-        .where((task) {
-          if (task.isCompleted) {
-            return false;
-          }
-          final due = task.dueDate;
-          return due != null && AppDateUtils.daysBetween(today, AppDateUtils.startOfDay(due)) > 0;
-        })
-        .toList()
-      ..sort(_compareTask);
+      final due = task.dueDate;
+      if (due == null) {
+        todayTasks.add(task);
+        continue;
+      }
 
-    final completed = tasks
-        .where((task) {
-          final completedAt = task.completedAt;
-          return task.isCompleted &&
-              completedAt != null &&
-              AppDateUtils.isSameDay(completedAt, today);
-        })
-        .toList()
-      ..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
+      final dueDay = AppDateUtils.startOfDay(due);
+      if (dueDay.isBefore(today)) {
+        overdue.add(task);
+      } else if (dueDay.isAfter(today)) {
+        upcoming.add(task);
+      } else {
+        todayTasks.add(task);
+      }
+    }
+
+    overdue.sort((a, b) => _compareNullable(a.dueDate, b.dueDate));
+    todayTasks.sort(_compareTask);
+    upcoming.sort(_compareTask);
+    completed.sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
 
     return PlannerSections(
       overdue: overdue,
@@ -63,6 +61,9 @@ abstract final class PlannerGrouping {
       completed: completed,
     );
   }
+
+  static bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   static int _compareTask(Task a, Task b) {
     final dueCompare = _compareNullable(a.dueDate, b.dueDate);

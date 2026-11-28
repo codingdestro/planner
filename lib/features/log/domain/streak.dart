@@ -15,19 +15,26 @@ class Streak {
 
 abstract final class StreakCalculator {
   static Streak calculate(List<LogEntry> entries, DateTime now) {
-    if (entries.isEmpty) {
+    final activeDays =
+        entries
+            .map((entry) => AppDateUtils.startOfDay(entry.completedAt))
+            .toSet()
+            .toList()
+          ..sort();
+    return calculateFromSortedActivityDays(activeDays, now);
+  }
+
+  static Streak calculateFromSortedActivityDays(
+    List<DateTime> activeDays,
+    DateTime now,
+  ) {
+    if (activeDays.isEmpty) {
       return const Streak(
         currentStreak: 0,
         longestStreak: 0,
         lastActiveDate: null,
       );
     }
-
-    final activeDays = entries
-        .map((entry) => AppDateUtils.startOfDay(entry.completedAt))
-        .toSet()
-        .toList()
-      ..sort();
 
     final lastActiveDate = activeDays.last;
     final today = AppDateUtils.startOfDay(now);
