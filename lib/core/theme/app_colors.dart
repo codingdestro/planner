@@ -1,45 +1,58 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const Color primary = Color(0xFF5B5FEF);
-  static const Color primaryDark = Color(0xFF8C8FF7);
-  static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color onPrimaryDark = Color(0xFF1C1B2E);
+  static const canvas = Color(0xFFFFFFFF);
+  static const surfaceSoft = Color(0xFFF1F4F7);
+  static const hairline = Color(0xFFC1C7D1);
+  static const hairlineSoft = Color(0xFFDDE3ED);
 
-  static const Color secondary = Color(0xFFFFB347);
-  static const Color secondaryDark = Color(0xFFFFC46B);
-  static const Color onSecondary = Color(0xFF3A2A00);
+  static const primary = Color(0xFF0064E0);
+  static const primaryDeep = Color(0xFF0143B5);
+  static const primarySoft = Color(0xFFEDF0FF);
+  static const fbBlue = Color(0xFF0866FF);
+  static const oculusPurple = Color(0xFF663CDD);
 
-  static const Color background = Color(0xFFF7F7FC);
-  static const Color backgroundDark = Color(0xFF12121A);
+  static const inkDeep = Color(0xFF0A1317);
+  static const ink = Color(0xFF1C2B33);
+  static const charcoal = Color(0xFF3F484D);
+  static const slate = Color(0xFF566065);
+  static const steel = Color(0xFF5D6770);
+  static const stone = Color(0xFF6F787E);
 
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceDark = Color(0xFF1E1E28);
+  static const inkButton = Color(0xFF0A1317);
+  static const onInkButton = Color(0xFFFFFFFF);
+  static const disabledText = Color(0xFFA3ADB2);
 
-  static const Color error = Color(0xFFD64545);
-  static const Color errorDark = Color(0xFFFF7B7B);
+  static const success = Color(0xFF146C2E);
+  static const attention = Color(0xFF9A5B00);
+  static const warning = Color(0xFFFFD600);
+  static const critical = Color(0xFFBA1A1A);
+  static const criticalStrong = Color(0xFF93000A);
 
-  static const Color success = Color(0xFF2E9E5B);
-  static const Color successDark = Color(0xFF58C785);
+  static const canvasDark = Color(0xFF0A1317);
+  static const surfaceSoftDark = Color(0xFF131E24);
+  static const hairlineDark = Color(0xFF2A3A42);
+  static const hairlineSoftDark = Color(0xFF24363F);
 
-  static const Color outline = Color(0xFFE3E3EE);
-  static const Color outlineDark = Color(0xFF2E2E3C);
+  static const primaryDark = Color(0xFF4C9BFF);
+  static const primaryDeepDark = Color(0xFF78B6FF);
+  static const primarySoftDark = Color(0xFF132A45);
 
-  static const Color overdue = Color(0xFFD64545);
-  static const Color overdueDark = Color(0xFFFF7B7B);
+  static const inkDeepDark = Color(0xFFF2F6F8);
+  static const inkDark = Color(0xFFDCE5E9);
+  static const slateDark = Color(0xFFB4C0C7);
+  static const steelDark = Color(0xFF9AA7AE);
 
-  static const Color today = Color(0xFF5B5FEF);
-  static const Color todayDark = Color(0xFF8C8FF7);
+  static const successDark = Color(0xFF6FCB8B);
+  static const attentionDark = Color(0xFFFFB86B);
+  static const criticalDark = Color(0xFFFFB4AB);
 
-  static const Color upcoming = Color(0xFF6B7280);
-  static const Color upcomingDark = Color(0xFF9CA3AF);
-
-  static const Color chartPrimary = Color(0xFF5B5FEF);
-  static const Color chartPrimaryDark = Color(0xFF8C8FF7);
-
-  static const Color chartSecondary = Color(0xFFFFB347);
-  static const Color chartSecondaryDark = Color(0xFFFFC46B);
-
-  static const Color streakActive = Color(0xFFFF8A3D);
-  static const Color streakActiveDark = Color(0xFFFFA15C);
+  static const tagSwatches = <Color>[
+    primary,
+    oculusPurple,
+    success,
+    attention,
+    critical,
+    steel,
+  ];
 }

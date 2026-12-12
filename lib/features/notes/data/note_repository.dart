@@ -1,6 +1,8 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../tags/data/tag_repository.dart';
+import '../../tags/domain/tag.dart';
 import '../domain/note.dart';
 
 class NoteRepository {
@@ -13,7 +15,19 @@ class NoteRepository {
       AppDatabase.notesTable,
       orderBy: 'updated_at DESC, id DESC',
     );
-    return rows.map(_fromRow).toList();
+    if (rows.isEmpty) {
+      return const [];
+    }
+
+    final tagsByNote = await TagRepository(_db).byOwner(
+      joinTable: AppDatabase.noteTagsTable,
+      ownerColumn: 'note_id',
+      ownerIds: rows.map((row) => row['id'] as int),
+    );
+
+    return rows
+        .map((row) => _fromRow(row, tagsByNote[row['id'] as int] ?? const []))
+        .toList();
   }
 
   Future<Note?> getById(int id) async {
@@ -26,10 +40,19 @@ class NoteRepository {
     if (rows.isEmpty) {
       return null;
     }
-    return _fromRow(rows.first);
+    final tags = await TagRepository(_db).tagsForOwner(
+      joinTable: AppDatabase.noteTagsTable,
+      ownerColumn: 'note_id',
+      ownerId: id,
+    );
+    return _fromRow(rows.first, tags);
   }
 
-  Future<Note> create({required String body, DateTime? now}) async {
+  Future<Note> create({
+    required String body,
+    List<int> tagIds = const [],
+    DateTime? now,
+  }) async {
     final timestamp = (now ?? DateTime.now()).millisecondsSinceEpoch;
     final id = await _db.insert(AppDatabase.notesTable, {
       'body': body,
@@ -37,17 +60,31 @@ class NoteRepository {
       'updated_at': timestamp,
     });
 
+    final tagRepo = TagRepository(_db);
+    await tagRepo.setForOwner(
+      joinTable: AppDatabase.noteTagsTable,
+      ownerColumn: 'note_id',
+      ownerId: id,
+      tagIds: tagIds,
+    );
+
     return Note(
       id: id,
       body: body,
       createdAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
+      tags: await tagRepo.tagsForOwner(
+        joinTable: AppDatabase.noteTagsTable,
+        ownerColumn: 'note_id',
+        ownerId: id,
+      ),
     );
   }
 
   Future<Note?> update({
     required int id,
     required String body,
+    List<int> tagIds = const [],
     DateTime? now,
   }) async {
     final existing = await getById(id);
@@ -63,22 +100,26 @@ class NoteRepository {
       whereArgs: [id],
     );
 
-    return Note(
-      id: id,
-      body: body,
-      createdAt: existing.createdAt,
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
+    final tagRepo = TagRepository(_db);
+    await tagRepo.setForOwner(
+      joinTable: AppDatabase.noteTagsTable,
+      ownerColumn: 'note_id',
+      ownerId: id,
+      tagIds: tagIds,
     );
+
+    return getById(id);
   }
 
   Future<void> delete(int id) async {
     await _db.delete(AppDatabase.notesTable, where: 'id = ?', whereArgs: [id]);
   }
 
-  Note _fromRow(Map<String, Object?> row) => Note(
+  Note _fromRow(Map<String, Object?> row, List<Tag> tags) => Note(
     id: row['id'] as int,
     body: row['body'] as String,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int),
+    tags: tags,
   );
 }

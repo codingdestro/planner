@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes — Today Dec 12</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0064E0',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#0143B5',
+        'primary-soft': '#EDF0FF',
+        'fb-blue': '#0866FF',
+        'meta-link': '#0059C8',
+        'oculus-purple': '#663CDD',
+        'canvas': '#FFFFFF',
+        'surface-soft': '#F1F4F7',
+        'hairline': '#C1C7D1',
+        'hairline-soft': '#DDE3ED',
+        'ink-deep': '#0A1317',
+        'ink': '#1C2B33',
+        'charcoal': '#3F484D',
+        'slate': '#566065',
+        'steel': '#5D6770',
+        'stone': '#6F787E',
+        'ink-button': '#0A1317',
+        'on-ink-button': '#FFFFFF',
+        'disabled-text': '#A3ADB2',
+        'success': '#146C2E',
+        'attention': '#9A5B00',
+        'warning': '#FFD600',
+        'critical': '#BA1A1A',
+        'critical-strong': '#93000A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '16px',
+        'xxl': '24px',
+        'xxxl': '32px',
+        'feature': '40px',
+        'full': '100px',
+        'circle': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'xxl': '32px',
+        'xxxl': '40px',
+        'section-sm': '48px',
+        'section': '64px',
+        'section-lg': '80px',
+        'hero': '120px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans"', 'sans-serif'],
+        'heading': ['"Spline Sans"', 'sans-serif'],
+        'subtitle': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'caption': ['"Montserrat"', 'sans-serif'],
+        'button': ['"Montserrat"', 'sans-serif'],
+        'link': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'hero-display': ['64px', { lineHeight: '1.16', letterSpacing: '0px', fontWeight: '500' }],
+        'hero-display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '1.17', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg': ['36px', { lineHeight: '1.28', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-md': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '300' }],
+        'heading-sm': ['24px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-lg': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '700' }],
+        'subtitle-md': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '400' }],
+        'body-md-bold': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+        'body-sm': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '400' }],
+        'body-sm-bold': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'caption-bold': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '700' }],
+        'caption': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '400' }],
+        'button-md': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'link-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .font-heading {
+      font-feature-settings: "ss01" 1, "ss02" 1;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased">
+  <div class="min-h-[884px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-canvas border-b border-hairline-soft px-lg pt-lg pb-base flex items-center justify-between gap-base">
+      <div class="flex flex-col gap-xxs">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-lg-mobile" class="font-heading text-heading-lg-mobile text-ink-deep">Notes</h1>
+        <p data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="body-sm-bold" class="font-body text-body-sm-bold text-steel tabular-nums">Today Dec 12</p>
+      </div>
+    </header>
+
+    <!-- Main Content: Notes Cards -->
+    <main class="flex-1 px-lg pt-xl pb-hero flex flex-col gap-lg">
+
+      <!-- Inline Quick-Add Note Panel (Hidden by Default) -->
+      <section id="quick-note-panel" hidden aria-label="Add a note" class="bg-surface-soft rounded-xl p-base border border-hairline-soft">
+        <form id="quick-note-form" class="flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="note-heading-input" class="sr-only">Note heading</label>
+            <input id="note-heading-input" type="text" placeholder="Note heading..." required class="w-full h-section-sm bg-canvas text-ink-deep placeholder:text-stone font-body text-body-sm rounded-lg border border-hairline px-md focus:border-fb-blue focus:ring-0">
+          </div>
+          <div class="flex items-center justify-end gap-xs">
+            <button id="quick-note-cancel" type="button" class="inline-flex items-center justify-center bg-canvas text-ink-deep border border-hairline font-button text-button-md rounded-full px-base py-xs active:bg-surface-soft transition-colors">
+              <span data-design-text-token="button-md">Cancel</span>
+            </button>
+            <button data-component-id="button-primary-cobalt" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center bg-primary text-on-primary font-button text-button-md rounded-full px-lg py-xs active:bg-primary-deep transition-colors">
+              <span data-design-text-token="button-md">Save Note</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Notes Section Header -->
+      <div class="flex items-center justify-between gap-xs">
+        <h2 data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep">All Notes</h2>
+        <span id="notes-count-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center bg-surface-soft text-ink-deep font-caption text-caption-bold rounded-full px-sm py-xxs tabular-nums">
+          <span data-design-text-token="caption-bold">5</span>
+        </span>
+      </div>
+
+      <!-- Notes Cards List -->
+      <div id="notes-list" class="flex flex-col gap-md">
+
+        <article class="bg-canvas rounded-xl border border-hairline-soft p-base flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-sm py-xxs">
+                <span data-design-text-token="caption-bold">Work</span>
+              </span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-oculus-purple font-caption text-caption-bold rounded-full px-sm py-xxs">
+                <span data-design-text-token="caption-bold">Design</span>
+              </span>
+            </div>
+            <button type="button" aria-label="Note options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <h3 data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep truncate">Q4 Product Roadmap Priorities</h3>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel tabular-nums">10:15 AM · Dec 12</span>
+        </article>
+
+        <article class="bg-canvas rounded-xl border border-hairline-soft p-base flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-oculus-purple font-caption text-caption-bold rounded-full px-sm py-xxs">
+                <span data-design-text-token="caption-bold">Design</span>
+              </span>
+            </div>
+            <button type="button" aria-label="Note options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <h3 data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep truncate">Ray-Ban Frame Material Notes</h3>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel tabular-nums">4:40 PM · Dec 11</span>
+        </article>
+
+        <article class="bg-canvas rounded-xl border border-hairline-soft p-base flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-charcoal font-caption text-caption-bold rounded-full px-sm py-xxs">
+                <span data-design-text-token="caption-bold">Home</span>
+              </span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-charcoal font-caption text-caption-bold rounded-full px-sm py-xxs">
+                <span data-design-text-token="caption-bold">Errands</span>
+              </span>
+            </div>
+            <button type="button" aria-label="Note options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <h3 data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep truncate">Weekly Meal Plan &amp; Groceries</h3>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel tabular-nums">7:20 PM · Dec 9</span>
+        </article>
+
+        <article class="bg-canvas rounded-xl border border-hairline-soft p-base flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-success font-caption text-caption-bold rounded-full px-sm py-xxs">
+                <span data-design-text-token="caption-bold">Health</span>
+              </span>
+            </div>
+            <button type="button" aria-label="Note options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <h3 data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep truncate">Half-Marathon Training Log</h3>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel tabular-nums">2:10 PM · Dec 6</span>
+        </article>
+
+        <article class="bg-canvas rounded-xl border border-hairline-soft p-base flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-charcoal font-caption text-caption-bold rounded-full px-sm py-xxs">
+                <span data-design-text-token="caption-bold">Family</span>
+              </span>
+            </div>
+            <button type="button" aria-label="Note options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </div>
+          <h3 data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep truncate">Holiday Travel Checklist</h3>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel tabular-nums">9:00 AM · Nov 30</span>
+        </article>
+
+      </div>
+
+    </main>
+
+    <!-- Floating Add Note Button (Bottom Right) -->
+    <!-- COMPONENT: button-icon -->
+    <button id="quick-note-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Add new note" aria-expanded="false" class="fixed bottom-section-lg right-lg z-30 inline-flex items-center justify-center w-section-sm h-section-sm bg-ink-button text-on-ink-button rounded-circle shadow-lg active:bg-charcoal transition-colors">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
+    </button>
+
+    <!-- Footer Screen Navigation -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-canvas border-t border-hairline-soft">
+      <nav aria-label="Primary navigation" class="grid grid-cols-4 items-center px-xs py-xs">
+        <a href="../tasks/Tasks.html" class="flex flex-col items-center justify-center gap-xxs min-h-section-sm text-steel active:text-ink-deep transition-colors">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">task_alt</span>
+          </span>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel">Tasks</span>
+        </a>
+
+        <a href="#notes" aria-current="page" class="flex flex-col items-center justify-center gap-xxs min-h-section-sm text-primary-deep">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full bg-primary-soft">
+            <span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">description</span>
+          </span>
+          <span data-design-text-token="caption-bold" class="font-caption text-caption-bold text-primary-deep">Notes</span>
+        </a>
+
+        <a href="../logs/Logs.html" class="flex flex-col items-center justify-center gap-xxs min-h-section-sm text-steel active:text-ink-deep transition-colors">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">history</span>
+          </span>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel">Logs</span>
+        </a>
+
+        <a href="../stats/Stats.html" class="flex flex-col items-center justify-center gap-xxs min-h-section-sm text-steel active:text-ink-deep transition-colors">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">bar_chart</span>
+          </span>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel">Stats</span>
+        </a>
+      </nav>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('quick-note-toggle');
+      const panel = document.getElementById('quick-note-panel');
+      const cancelBtn = document.getElementById('quick-note-cancel');
+      const form = document.getElementById('quick-note-form');
+      const headingInput = document.getElementById('note-heading-input');
+      const notesList = document.getElementById('notes-list');
+      const countBadge = document.getElementById('notes-count-badge');
+
+      if (toggleBtn && panel && cancelBtn && form && headingInput && notesList && countBadge) {
+        toggleBtn.addEventListener('click', () => {
+          const isHidden = panel.hasAttribute('hidden');
+          if (isHidden) {
+            panel.removeAttribute('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            headingInput.focus();
+          } else {
+            panel.setAttribute('hidden', '');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        cancelBtn.addEventListener('click', () => {
+          panel.setAttribute('hidden', '');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          form.reset();
+        });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const heading = headingInput.value.trim();
+          if (!heading) return;
+
+          const card = document.createElement('article');
+          card.className = 'bg-canvas rounded-xl border border-hairline-soft p-base flex flex-col gap-xs';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-md">
+              <div class="flex flex-wrap items-center gap-xs">
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-sm py-xxs">
+                  <span data-design-text-token="caption-bold">Personal</span>
+                </span>
+              </div>
+              <button type="button" aria-label="Note options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+              </button>
+            </div>
+            <h3 data-design-text-token="subtitle-lg" class="note-heading font-subtitle text-subtitle-lg text-ink-deep truncate"></h3>
+            <span data-design-text-token="caption" class="font-caption text-caption text-steel tabular-nums">Just now · Dec 12</span>
+          `;
+          card.querySelector('.note-heading').textContent = heading;
+
+          notesList.prepend(card);
+          const countSpan = countBadge.querySelector('span');
+          if (countSpan) {
+            countSpan.textContent = String(notesList.children.length);
+          }
+          form.reset();
+          panel.setAttribute('hidden', '');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

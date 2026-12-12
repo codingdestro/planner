@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Tags — Meta Tasks</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0064E0',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#0143B5',
+        'primary-soft': '#EDF0FF',
+        'fb-blue': '#0866FF',
+        'meta-link': '#0059C8',
+        'oculus-purple': '#663CDD',
+        'canvas': '#FFFFFF',
+        'surface-soft': '#F1F4F7',
+        'hairline': '#C1C7D1',
+        'hairline-soft': '#DDE3ED',
+        'ink-deep': '#0A1317',
+        'ink': '#1C2B33',
+        'charcoal': '#3F484D',
+        'slate': '#566065',
+        'steel': '#5D6770',
+        'stone': '#6F787E',
+        'ink-button': '#0A1317',
+        'on-ink-button': '#FFFFFF',
+        'disabled-text': '#A3ADB2',
+        'success': '#146C2E',
+        'attention': '#9A5B00',
+        'warning': '#FFD600',
+        'critical': '#BA1A1A',
+        'critical-strong': '#93000A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '16px',
+        'xxl': '24px',
+        'xxxl': '32px',
+        'feature': '40px',
+        'full': '100px',
+        'circle': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'xxl': '32px',
+        'xxxl': '40px',
+        'section-sm': '48px',
+        'section': '64px',
+        'section-lg': '80px',
+        'hero': '120px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans"', 'sans-serif'],
+        'heading': ['"Spline Sans"', 'sans-serif'],
+        'subtitle': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'caption': ['"Montserrat"', 'sans-serif'],
+        'button': ['"Montserrat"', 'sans-serif'],
+        'link': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'hero-display': ['64px', { lineHeight: '1.16', letterSpacing: '0px', fontWeight: '500' }],
+        'hero-display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '1.17', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg': ['36px', { lineHeight: '1.28', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-md': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '300' }],
+        'heading-sm': ['24px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-lg': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '700' }],
+        'subtitle-md': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '400' }],
+        'body-md-bold': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+        'body-sm': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '400' }],
+        'body-sm-bold': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'caption-bold': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '700' }],
+        'caption': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '400' }],
+        'button-md': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'link-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .font-heading {
+      font-feature-settings: "ss01" 1, "ss02" 1;
+    }
+  </style>
+</head>
+<body class="bg-surface-soft text-ink font-body antialiased">
+  <!-- Modal Overlay Backdrop -->
+  <div class="min-h-[884px] w-full bg-ink-deep/40 px-base py-xl flex items-center justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Tags Creation & Management Modal -->
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full bg-canvas rounded-xxxl border border-hairline-soft p-xl flex flex-col gap-xl">
+      <!-- Modal Header -->
+      <header class="flex items-center justify-between gap-md">
+        <h1 id="modal-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-sm" class="font-heading text-heading-sm text-ink-deep">Manage Tags</h1>
+
+        <!-- COMPONENT: button-icon -->
+        <a href="../tasks/Tasks.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close modal" class="inline-flex items-center justify-center w-xxxl h-xxxl bg-surface-soft text-ink-deep rounded-circle active:bg-hairline-soft transition-colors shrink-0">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+        </a>
+      </header>
+
+      <!-- Create New Tag Form -->
+      <form id="create-tag-form" class="flex flex-col gap-base">
+        <!-- Tag Title -->
+        <div class="flex flex-col gap-xs">
+          <label for="tag-title-input" class="font-body text-body-sm-bold text-ink-deep">
+            <span data-design-text-token="body-sm-bold">Tag Title</span>
+          </label>
+          <input id="tag-title-input" type="text" required maxlength="24" placeholder="e.g. Research" class="w-full h-section-sm bg-canvas text-ink-deep placeholder:text-stone font-body text-body-md rounded-lg border border-hairline px-md focus:border-fb-blue focus:ring-0">
+        </div>
+
+        <!-- Color Palette Picker -->
+        <div class="flex flex-col gap-xs">
+          <span class="font-body text-body-sm-bold text-ink-deep" data-design-text-token="body-sm-bold">Color Palette</span>
+          <div id="color-palette" role="radiogroup" aria-label="Tag color palette" class="flex flex-wrap items-center gap-md pt-xxs">
+            <button type="button" role="radio" aria-checked="true" aria-label="Cobalt Blue" data-color-key="primary" class="color-swatch w-xxl h-xxl rounded-circle bg-primary text-on-primary inline-flex items-center justify-center ring-2 ring-offset-2 ring-ink-deep transition-transform">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Oculus Purple" data-color-key="purple" class="color-swatch w-xxl h-xxl rounded-circle bg-oculus-purple text-canvas inline-flex items-center justify-center transition-transform">
+              <span class="material-symbols-outlined text-base hidden" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Success Green" data-color-key="success" class="color-swatch w-xxl h-xxl rounded-circle bg-success text-canvas inline-flex items-center justify-center transition-transform">
+              <span class="material-symbols-outlined text-base hidden" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Attention Amber" data-color-key="attention" class="color-swatch w-xxl h-xxl rounded-circle bg-attention text-canvas inline-flex items-center justify-center transition-transform">
+              <span class="material-symbols-outlined text-base hidden" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Warning Yellow" data-color-key="warning" class="color-swatch w-xxl h-xxl rounded-circle bg-warning text-ink-deep inline-flex items-center justify-center transition-transform">
+              <span class="material-symbols-outlined text-base hidden" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Critical Red" data-color-key="critical" class="color-swatch w-xxl h-xxl rounded-circle bg-critical text-canvas inline-flex items-center justify-center transition-transform">
+              <span class="material-symbols-outlined text-base hidden" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" aria-label="Deep Ink" data-color-key="ink" class="color-swatch w-xxl h-xxl rounded-circle bg-ink-deep text-canvas inline-flex items-center justify-center transition-transform">
+              <span class="material-symbols-outlined text-base hidden" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Create Action -->
+        <!-- COMPONENT: button-primary-cobalt -->
+        <button data-component-id="button-primary-cobalt" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-section-sm inline-flex items-center justify-center gap-xs bg-primary text-on-primary font-button text-button-md rounded-full px-xl active:bg-primary-deep transition-colors">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+          <span data-design-text-token="button-md">Create Tag</span>
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="border-t border-hairline-soft"></div>
+
+      <!-- Existing / Old Tags Section -->
+      <section aria-label="Existing tags" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 class="font-body text-body-sm-bold text-ink-deep">
+            <span data-design-text-token="body-sm-bold">Existing Tags</span>
+          </h2>
+          <span id="tags-count" class="font-caption text-caption text-steel tabular-nums" data-design-text-token="caption">6 tags</span>
+        </div>
+
+        <div id="existing-tags-list" class="flex flex-wrap items-center gap-xs">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="tag-pill inline-flex items-center gap-xxs bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full pl-md pr-xs py-xxs">
+            <span data-design-text-token="caption-bold">Work</span>
+            <button type="button" aria-label="Remove Work tag" class="remove-tag-btn inline-flex items-center justify-center w-lg h-lg rounded-circle active:bg-hairline-soft transition-colors">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+            </button>
+          </span>
+
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="tag-pill inline-flex items-center gap-xxs bg-surface-soft text-oculus-purple font-caption text-caption-bold rounded-full pl-md pr-xs py-xxs">
+            <span data-design-text-token="caption-bold">Design</span>
+            <button type="button" aria-label="Remove Design tag" class="remove-tag-btn inline-flex items-center justify-center w-lg h-lg rounded-circle active:bg-hairline-soft transition-colors">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+            </button>
+          </span>
+
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="tag-pill inline-flex items-center gap-xxs bg-success text-canvas font-caption text-caption-bold rounded-full pl-md pr-xs py-xxs">
+            <span data-design-text-token="caption-bold">Health</span>
+            <button type="button" aria-label="Remove Health tag" class="remove-tag-btn inline-flex items-center justify-center w-lg h-lg rounded-circle active:bg-ink-deep/20 transition-colors">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+            </button>
+          </span>
+
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="tag-pill inline-flex items-center gap-xxs bg-warning text-ink-deep font-caption text-caption-bold rounded-full pl-md pr-xs py-xxs">
+            <span data-design-text-token="caption-bold">Review</span>
+            <button type="button" aria-label="Remove Review tag" class="remove-tag-btn inline-flex items-center justify-center w-lg h-lg rounded-circle active:bg-ink-deep/10 transition-colors">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+            </button>
+          </span>
+
+          <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="critical" class="tag-pill inline-flex items-center gap-xxs bg-critical text-canvas font-caption text-caption-bold rounded-full pl-md pr-xs py-xxs">
+            <span data-design-text-token="caption-bold">Urgent</span>
+            <button type="button" aria-label="Remove Urgent tag" class="remove-tag-btn inline-flex items-center justify-center w-lg h-lg rounded-circle active:bg-ink-deep/20 transition-colors">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+            </button>
+          </span>
+
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="tag-pill inline-flex items-center gap-xxs bg-ink-deep text-canvas font-caption text-caption-bold rounded-full pl-md pr-xs py-xxs">
+            <span data-design-text-token="caption-bold">Personal</span>
+            <button type="button" aria-label="Remove Personal tag" class="remove-tag-btn inline-flex items-center justify-center w-lg h-lg rounded-circle active:bg-charcoal transition-colors">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+            </button>
+          </span>
+        </div>
+
+        <p id="empty-tags-msg" hidden class="font-body text-body-sm text-steel">
+          <span data-design-text-token="body-sm">No tags yet. Create one above to organize tasks and notes.</span>
+        </p>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('create-tag-form');
+      const titleInput = document.getElementById('tag-title-input');
+      const swatches = document.querySelectorAll('.color-swatch');
+      const tagsList = document.getElementById('existing-tags-list');
+      const tagsCount = document.getElementById('tags-count');
+      const emptyMsg = document.getElementById('empty-tags-msg');
+
+      const COLOR_STYLES = {
+        primary: 'bg-primary-soft text-primary-deep',
+        purple: 'bg-surface-soft text-oculus-purple',
+        success: 'bg-success text-canvas',
+        attention: 'bg-attention text-canvas',
+        warning: 'bg-warning text-ink-deep',
+        critical: 'bg-critical text-canvas',
+        ink: 'bg-ink-deep text-canvas',
+      };
+
+      let selectedColor = 'primary';
+
+      function updateCount() {
+        const count = tagsList.querySelectorAll('.tag-pill').length;
+        tagsCount.textContent = count === 1 ? '1 tag' : `${count} tags`;
+        if (count === 0) {
+          emptyMsg.removeAttribute('hidden');
+        } else {
+          emptyMsg.setAttribute('hidden', '');
+        }
+      }
+
+      swatches.forEach((swatch) => {
+        swatch.addEventListener('click', () => {
+          selectedColor = swatch.getAttribute('data-color-key') || 'primary';
+          swatches.forEach((btn) => {
+            const isSelected = btn === swatch;
+            btn.setAttribute('aria-checked', String(isSelected));
+            btn.classList.toggle('ring-2', isSelected);
+            btn.classList.toggle('ring-offset-2', isSelected);
+            btn.classList.toggle('ring-ink-deep', isSelected);
+            const icon = btn.querySelector('.material-symbols-outlined');
+            if (icon) {
+              icon.classList.toggle('hidden', !isSelected);
+            }
+          });
+        });
+      });
+
+      tagsList.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('.remove-tag-btn');
+        if (!removeBtn) return;
+        const pill = removeBtn.closest('.tag-pill');
+        if (pill) {
+          pill.remove();
+          updateCount();
+        }
+      });
+
+      if (form && titleInput && tagsList) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = titleInput.value.trim();
+          if (!title) return;
+
+          const colorClasses = COLOR_STYLES[selectedColor] || COLOR_STYLES.primary;
+          const pill = document.createElement('span');
+          pill.setAttribute('data-component-id', 'badge-status');
+          pill.setAttribute('data-component-type', 'badge');
+          pill.setAttribute('data-component-variant', 'status');
+          pill.className = `tag-pill inline-flex items-center gap-xxs ${colorClasses} font-caption text-caption-bold rounded-full pl-md pr-xs py-xxs`;
+
+          const label = document.createElement('span');
+          label.setAttribute('data-design-text-token', 'caption-bold');
+          label.textContent = title;
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.setAttribute('aria-label', `Remove ${title} tag`);
+          removeBtn.className = 'remove-tag-btn inline-flex items-center justify-center w-lg h-lg rounded-circle transition-colors';
+          removeBtn.innerHTML = '<span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>';
+
+          pill.appendChild(label);
+          pill.appendChild(removeBtn);
+          tagsList.appendChild(pill);
+
+          titleInput.value = '';
+          updateCount();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Note Editor — Notes</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0064E0',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#0143B5',
+        'primary-soft': '#EDF0FF',
+        'fb-blue': '#0866FF',
+        'meta-link': '#0059C8',
+        'oculus-purple': '#663CDD',
+        'canvas': '#FFFFFF',
+        'surface-soft': '#F1F4F7',
+        'hairline': '#C1C7D1',
+        'hairline-soft': '#DDE3ED',
+        'ink-deep': '#0A1317',
+        'ink': '#1C2B33',
+        'charcoal': '#3F484D',
+        'slate': '#566065',
+        'steel': '#5D6770',
+        'stone': '#6F787E',
+        'ink-button': '#0A1317',
+        'on-ink-button': '#FFFFFF',
+        'disabled-text': '#A3ADB2',
+        'success': '#146C2E',
+        'attention': '#9A5B00',
+        'warning': '#FFD600',
+        'critical': '#BA1A1A',
+        'critical-strong': '#93000A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '16px',
+        'xxl': '24px',
+        'xxxl': '32px',
+        'feature': '40px',
+        'full': '100px',
+        'circle': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'xxl': '32px',
+        'xxxl': '40px',
+        'section-sm': '48px',
+        'section': '64px',
+        'section-lg': '80px',
+        'hero': '120px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans"', 'sans-serif'],
+        'heading': ['"Spline Sans"', 'sans-serif'],
+        'subtitle': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'caption': ['"Montserrat"', 'sans-serif'],
+        'button': ['"Montserrat"', 'sans-serif'],
+        'link': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'hero-display': ['64px', { lineHeight: '1.16', letterSpacing: '0px', fontWeight: '500' }],
+        'hero-display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '1.17', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg': ['36px', { lineHeight: '1.28', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-md': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '300' }],
+        'heading-sm': ['24px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-lg': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '700' }],
+        'subtitle-md': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '400' }],
+        'body-md-bold': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+        'body-sm': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '400' }],
+        'body-sm-bold': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'caption-bold': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '700' }],
+        'caption': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '400' }],
+        'button-md': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'link-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .font-heading {
+      font-feature-settings: "ss01" 1, "ss02" 1;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased">
+  <div class="min-h-[884px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header (Back button + Title + View/Edit Toggle) -->
+    <header class="sticky top-0 z-20 bg-canvas border-b border-hairline-soft px-lg py-base flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-0">
+        <!-- COMPONENT: button-icon -->
+        <a href="../notes/Notes.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Notes" class="inline-flex items-center justify-center w-section-sm h-section-sm bg-surface-soft text-ink-deep rounded-circle active:bg-hairline-soft transition-colors shrink-0">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+        </a>
+
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-sm" class="font-heading text-heading-sm text-ink-deep truncate">Note</h1>
+      </div>
+
+      <!-- View / Edit Segmented Pill Toggle -->
+      <div role="group" aria-label="Editor mode" class="inline-flex items-center gap-xxs bg-surface-soft rounded-full p-xxs border border-hairline-soft shrink-0">
+        <button id="mode-edit-btn" type="button" aria-label="Edit mode" aria-pressed="true" class="inline-flex items-center justify-center w-xxl h-xl bg-ink-deep text-canvas rounded-full transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
+        </button>
+        <button id="mode-view-btn" type="button" aria-label="View mode" aria-pressed="false" class="inline-flex items-center justify-center w-xxl h-xl text-steel rounded-full transition-colors">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">visibility</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-lg pt-xl pb-section-lg flex flex-col gap-base">
+
+      <!-- Note Tags -->
+      <div class="flex flex-col gap-xs">
+        <div id="note-tags-row" class="flex flex-wrap items-center gap-xs">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-sm py-xxs">
+            <span data-design-text-token="caption-bold">Work</span>
+          </span>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-oculus-purple font-caption text-caption-bold rounded-full px-sm py-xxs">
+            <span data-design-text-token="caption-bold">Design</span>
+          </span>
+          <button id="add-tag-btn" type="button" aria-label="Add tag" aria-expanded="false" class="inline-flex items-center justify-center w-xl h-xl rounded-circle bg-surface-soft text-ink-deep border border-hairline active:bg-hairline-soft transition-colors">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <form id="add-tag-form" hidden class="flex items-center gap-xs pt-xxs">
+          <label for="new-tag-input" class="sr-only">New tag name</label>
+          <input id="new-tag-input" type="text" placeholder="Add tag..." class="h-xxl bg-canvas text-ink-deep placeholder:text-stone font-caption text-caption rounded-full border border-hairline px-md focus:border-fb-blue focus:ring-0">
+          <button type="submit" class="h-xxl inline-flex items-center justify-center bg-ink-deep text-canvas font-caption text-caption-bold rounded-full px-md active:bg-charcoal transition-colors">
+            <span data-design-text-token="caption-bold">Add</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Edit Mode Panel -->
+      <section id="edit-panel" aria-label="Markdown editor" class="flex-1 flex flex-col gap-md">
+        <label for="markdown-input" class="sr-only">Markdown note content</label>
+        <textarea id="markdown-input" rows="14" placeholder="Write in Markdown..." class="w-full flex-1 bg-canvas text-ink-deep placeholder:text-stone font-body text-body-md rounded-xl border border-hairline p-base focus:border-fb-blue focus:ring-0 resize-y">## Launch Milestones
+Align hardware launch milestones with the engineering sync before **Friday&#39;s leadership review**.
+
+### Key Focus Areas
+- Finalize `v2.4` spec sheet sign-off
+- Confirm Ray-Ban frame colorways with merchandising
+- Review *usability study* findings from Dec 8
+
+### Action Items
+- [x] Share updated timeline with design leads
+- [ ] Prepare Q4 roadmap slides for 9:30 AM</textarea>
+
+        <!-- Markdown Formatting Bar -->
+        <div class="flex items-center gap-xs overflow-x-auto pb-xxs">
+          <button type="button" data-md-prefix="## " aria-label="Heading" class="md-tool inline-flex items-center justify-center w-xxxl h-xxl bg-surface-soft text-ink-deep rounded-full active:bg-hairline-soft transition-colors shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">title</span>
+          </button>
+          <button type="button" data-md-wrap="**" aria-label="Bold" class="md-tool inline-flex items-center justify-center w-xxxl h-xxl bg-surface-soft text-ink-deep rounded-full active:bg-hairline-soft transition-colors shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">format_bold</span>
+          </button>
+          <button type="button" data-md-wrap="*" aria-label="Italic" class="md-tool inline-flex items-center justify-center w-xxxl h-xxl bg-surface-soft text-ink-deep rounded-full active:bg-hairline-soft transition-colors shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">format_italic</span>
+          </button>
+          <button type="button" data-md-prefix="- " aria-label="Bullet list" class="md-tool inline-flex items-center justify-center w-xxxl h-xxl bg-surface-soft text-ink-deep rounded-full active:bg-hairline-soft transition-colors shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">format_list_bulleted</span>
+          </button>
+          <button type="button" data-md-prefix="- [ ] " aria-label="Checklist item" class="md-tool inline-flex items-center justify-center w-xxxl h-xxl bg-surface-soft text-ink-deep rounded-full active:bg-hairline-soft transition-colors shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check_box</span>
+          </button>
+          <button type="button" data-md-wrap="`" aria-label="Inline code" class="md-tool inline-flex items-center justify-center w-xxxl h-xxl bg-surface-soft text-ink-deep rounded-full active:bg-hairline-soft transition-colors shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">code</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- View Mode Panel (Rendered Markdown Preview) -->
+      <section id="view-panel" hidden aria-label="Markdown preview" class="flex-1 bg-canvas rounded-xl border border-hairline-soft p-base flex flex-col gap-md">
+        <div id="markdown-preview" class="flex flex-col gap-sm text-ink font-body text-body-md"></div>
+      </section>
+
+      <!-- Save Action -->
+      <div class="pt-sm">
+        <!-- COMPONENT: button-primary-cobalt -->
+        <button id="save-note-btn" data-component-id="button-primary-cobalt" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-section-sm inline-flex items-center justify-center bg-primary text-on-primary font-button text-button-md rounded-full px-xl active:bg-primary-deep transition-colors">
+          <span data-design-text-token="button-md">Save Note</span>
+        </button>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const editBtn = document.getElementById('mode-edit-btn');
+      const viewBtn = document.getElementById('mode-view-btn');
+      const editPanel = document.getElementById('edit-panel');
+      const viewPanel = document.getElementById('view-panel');
+      const textarea = document.getElementById('markdown-input');
+      const preview = document.getElementById('markdown-preview');
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function formatInline(text) {
+        return escapeHtml(text)
+          .replace(/`([^`]+)`/g, '<code class="bg-surface-soft text-ink-deep px-xxs rounded-sm font-body text-body-sm">$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-body text-body-md-bold text-ink-deep">$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      }
+
+      function renderMarkdown(md) {
+        const lines = md.split('\n');
+        let html = '';
+        let inList = false;
+
+        lines.forEach((rawLine) => {
+          const line = rawLine.trimEnd();
+          if (!line.trim()) {
+            if (inList) {
+              html += '</ul>';
+              inList = false;
+            }
+            return;
+          }
+
+          if (line.startsWith('### ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<h3 class="font-subtitle text-subtitle-lg text-ink-deep pt-xs">${formatInline(line.slice(4))}</h3>`;
+          } else if (line.startsWith('## ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<h2 class="font-heading text-heading-sm text-ink-deep pt-xs">${formatInline(line.slice(3))}</h2>`;
+          } else if (line.startsWith('# ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<h1 class="font-heading text-heading-lg-mobile text-ink-deep">${formatInline(line.slice(2))}</h1>`;
+          } else if (line.startsWith('- [x] ') || line.startsWith('- [ ] ')) {
+            if (!inList) { html += '<ul class="flex flex-col gap-xs">'; inList = true; }
+            const checked = line.startsWith('- [x] ');
+            const text = line.slice(6);
+            html += `<li class="flex items-center gap-xs"><span class="material-symbols-outlined text-lg ${checked ? 'text-fb-blue' : 'text-steel'}" style="font-variation-settings: 'FILL' ${checked ? 1 : 0};">${checked ? 'check_box' : 'check_box_outline_blank'}</span><span class="${checked ? 'line-through text-steel' : 'text-ink-deep'}">${formatInline(text)}</span></li>`;
+          } else if (line.startsWith('- ')) {
+            if (!inList) { html += '<ul class="list-disc pl-lg flex flex-col gap-xxs">'; inList = true; }
+            html += `<li>${formatInline(line.slice(2))}</li>`;
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<p class="text-pretty">${formatInline(line)}</p>`;
+          }
+        });
+
+        if (inList) html += '</ul>';
+        return html;
+      }
+
+      function setMode(mode) {
+        const isEdit = mode === 'edit';
+        editBtn.setAttribute('aria-pressed', String(isEdit));
+        viewBtn.setAttribute('aria-pressed', String(!isEdit));
+
+        if (isEdit) {
+          editBtn.classList.add('bg-ink-deep', 'text-canvas');
+          editBtn.classList.remove('text-steel');
+          viewBtn.classList.remove('bg-ink-deep', 'text-canvas');
+          viewBtn.classList.add('text-steel');
+          editPanel.removeAttribute('hidden');
+          viewPanel.setAttribute('hidden', '');
+        } else {
+          viewBtn.classList.add('bg-ink-deep', 'text-canvas');
+          viewBtn.classList.remove('text-steel');
+          editBtn.classList.remove('bg-ink-deep', 'text-canvas');
+          editBtn.classList.add('text-steel');
+          preview.innerHTML = renderMarkdown(textarea.value);
+          viewPanel.removeAttribute('hidden');
+          editPanel.setAttribute('hidden', '');
+        }
+      }
+
+      if (editBtn && viewBtn && editPanel && viewPanel && textarea && preview) {
+        editBtn.addEventListener('click', () => setMode('edit'));
+        viewBtn.addEventListener('click', () => setMode('view'));
+
+        document.querySelectorAll('.md-tool').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const prefix = btn.getAttribute('data-md-prefix');
+            const wrap = btn.getAttribute('data-md-wrap');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selected = textarea.value.slice(start, end);
+
+            let insertText = '';
+            if (prefix) {
+              insertText = prefix + (selected || 'Item');
+            } else if (wrap) {
+              insertText = wrap + (selected || 'text') + wrap;
+            }
+
+            textarea.setRangeText(insertText, start, end, 'end');
+            textarea.focus();
+          });
+        });
+      }
+
+      const addTagBtn = document.getElementById('add-tag-btn');
+      const addTagForm = document.getElementById('add-tag-form');
+      const newTagInput = document.getElementById('new-tag-input');
+      const tagsRow = document.getElementById('note-tags-row');
+
+      if (addTagBtn && addTagForm && newTagInput && tagsRow) {
+        addTagBtn.addEventListener('click', () => {
+          const isHidden = addTagForm.hasAttribute('hidden');
+          if (isHidden) {
+            addTagForm.removeAttribute('hidden');
+            addTagBtn.setAttribute('aria-expanded', 'true');
+            newTagInput.focus();
+          } else {
+            addTagForm.setAttribute('hidden', '');
+            addTagBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        addTagForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const tag = newTagInput.value.trim();
+          if (!tag) return;
+
+          const badge = document.createElement('span');
+          badge.setAttribute('data-component-id', 'badge-status');
+          badge.setAttribute('data-component-type', 'badge');
+          badge.setAttribute('data-component-variant', 'status');
+          badge.className = 'inline-flex items-center justify-center bg-surface-soft text-charcoal font-caption text-caption-bold rounded-full px-sm py-xxs';
+          badge.innerHTML = '<span data-design-text-token="caption-bold"></span>';
+          badge.querySelector('span').textContent = tag;
+
+          tagsRow.insertBefore(badge, addTagBtn);
+          addTagForm.reset();
+          addTagForm.setAttribute('hidden', '');
+          addTagBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../log/domain/log_entry.dart';
+import '../../tags/domain/tag.dart';
 import '../domain/task.dart';
 import 'task_repository.dart';
 
@@ -16,21 +17,31 @@ class PlannerRepository {
     required String title,
     required String notes,
     DateTime? dueDate,
-  }) =>
-      TaskRepository(_db).create(title: title, notes: notes, dueDate: dueDate);
+    int? dueMinutes,
+    List<int> tagIds = const [],
+  }) => TaskRepository(_db).create(
+    title: title,
+    notes: notes,
+    dueDate: dueDate,
+    dueMinutes: dueMinutes,
+    tagIds: tagIds,
+  );
 
   Future<Task?> updateTask({
     required int id,
     required String title,
     required String notes,
     DateTime? dueDate,
-  }) =>
-      TaskRepository(_db).update(
-        id: id,
-        title: title,
-        notes: notes,
-        dueDate: dueDate,
-      );
+    int? dueMinutes,
+    List<int> tagIds = const [],
+  }) => TaskRepository(_db).update(
+    id: id,
+    title: title,
+    notes: notes,
+    dueDate: dueDate,
+    dueMinutes: dueMinutes,
+    tagIds: tagIds,
+  );
 
   Future<void> deleteTask(int id) => TaskRepository(_db).delete(id);
 
@@ -47,6 +58,7 @@ class PlannerRepository {
 
       await txn.insert(AppDatabase.logEntriesTable, {
         'task_id': taskId,
+        'tag_id': task.tags.isEmpty ? null : task.tags.first.id,
         'title': task.title,
         'completed_at': completedAt.millisecondsSinceEpoch,
         'duration_minutes': null,
@@ -82,10 +94,13 @@ class PlannerRepository {
   }
 
   Future<List<LogEntry>> getLogEntries() async {
-    final rows = await _db.query(
-      AppDatabase.logEntriesTable,
-      orderBy: 'completed_at DESC',
-    );
+    final rows = await _db.rawQuery('''
+      SELECT l.*, t.id AS tag_row_id, t.title AS tag_title,
+             t.color AS tag_color, t.created_at AS tag_created_at
+      FROM ${AppDatabase.logEntriesTable} l
+      LEFT JOIN ${AppDatabase.tagsTable} t ON t.id = l.tag_id
+      ORDER BY l.completed_at DESC
+    ''');
     return rows
         .map(
           (row) => LogEntry(
@@ -97,9 +112,25 @@ class PlannerRepository {
             ),
             durationMinutes: row['duration_minutes'] as int?,
             notes: row['notes'] as String?,
+            tag: _tagFromRow(row),
           ),
         )
         .toList();
+  }
+
+  Tag? _tagFromRow(Map<String, Object?> row) {
+    final id = row['tag_row_id'] as int?;
+    if (id == null) {
+      return null;
+    }
+    return Tag(
+      id: id,
+      title: row['tag_title'] as String,
+      colorValue: row['tag_color'] as int,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+        row['tag_created_at'] as int,
+      ),
+    );
   }
 
   Future<int?> _findLatestLogId(DatabaseExecutor txn, int taskId) async {

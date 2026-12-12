@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Task — Tasks</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0064E0',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#0143B5',
+        'primary-soft': '#EDF0FF',
+        'fb-blue': '#0866FF',
+        'meta-link': '#0059C8',
+        'oculus-purple': '#663CDD',
+        'canvas': '#FFFFFF',
+        'surface-soft': '#F1F4F7',
+        'hairline': '#C1C7D1',
+        'hairline-soft': '#DDE3ED',
+        'ink-deep': '#0A1317',
+        'ink': '#1C2B33',
+        'charcoal': '#3F484D',
+        'slate': '#566065',
+        'steel': '#5D6770',
+        'stone': '#6F787E',
+        'ink-button': '#0A1317',
+        'on-ink-button': '#FFFFFF',
+        'disabled-text': '#A3ADB2',
+        'success': '#146C2E',
+        'attention': '#9A5B00',
+        'warning': '#FFD600',
+        'critical': '#BA1A1A',
+        'critical-strong': '#93000A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '16px',
+        'xxl': '24px',
+        'xxxl': '32px',
+        'feature': '40px',
+        'full': '100px',
+        'circle': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'xxl': '32px',
+        'xxxl': '40px',
+        'section-sm': '48px',
+        'section': '64px',
+        'section-lg': '80px',
+        'hero': '120px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans"', 'sans-serif'],
+        'heading': ['"Spline Sans"', 'sans-serif'],
+        'subtitle': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'caption': ['"Montserrat"', 'sans-serif'],
+        'button': ['"Montserrat"', 'sans-serif'],
+        'link': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'hero-display': ['64px', { lineHeight: '1.16', letterSpacing: '0px', fontWeight: '500' }],
+        'hero-display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '1.17', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg': ['36px', { lineHeight: '1.28', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-md': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '300' }],
+        'heading-sm': ['24px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-lg': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '700' }],
+        'subtitle-md': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '400' }],
+        'body-md-bold': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+        'body-sm': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '400' }],
+        'body-sm-bold': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'caption-bold': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '700' }],
+        'caption': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '400' }],
+        'button-md': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'link-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .font-heading {
+      font-feature-settings: "ss01" 1, "ss02" 1;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased">
+  <div class="min-h-[884px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header (Task Flow: Back button + Title) -->
+    <header class="sticky top-0 z-20 bg-canvas border-b border-hairline-soft px-lg py-base flex items-center gap-md">
+      <!-- COMPONENT: button-icon -->
+      <a href="../tasks/Tasks.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Tasks" class="inline-flex items-center justify-center w-section-sm h-section-sm bg-surface-soft text-ink-deep rounded-circle active:bg-hairline-soft transition-colors shrink-0">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <div class="flex flex-col gap-xxs">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-sm" class="font-heading text-heading-sm text-ink-deep">New Task</h1>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 px-lg pt-xl pb-section-lg">
+      <form id="create-task-form" class="flex flex-col gap-xl">
+
+        <!-- Title Field -->
+        <div class="flex flex-col gap-xs">
+          <label for="task-title" data-design-text-token="body-sm-bold" class="font-body text-body-sm-bold text-ink-deep">Title</label>
+          <input id="task-title" name="title" type="text" placeholder="What needs to get done?" required class="w-full h-section-sm bg-canvas text-ink-deep placeholder:text-stone font-body text-body-md rounded-lg border border-hairline px-md focus:border-fb-blue focus:ring-0">
+        </div>
+
+        <!-- Note Field -->
+        <div class="flex flex-col gap-xs">
+          <label for="task-note" data-design-text-token="body-sm-bold" class="font-body text-body-sm-bold text-ink-deep">Note</label>
+          <textarea id="task-note" name="note" rows="4" placeholder="Add details, links, or context..." class="w-full bg-canvas text-ink-deep placeholder:text-stone font-body text-body-md rounded-lg border border-hairline p-md focus:border-fb-blue focus:ring-0 resize-none"></textarea>
+        </div>
+
+        <!-- Due Date Field -->
+        <fieldset class="flex flex-col gap-md">
+          <legend data-design-text-token="body-sm-bold" class="font-body text-body-sm-bold text-ink-deep mb-xs">Due</legend>
+
+          <div class="flex flex-wrap items-center gap-xs">
+            <button type="button" data-due-date="2026-12-12" aria-pressed="true" class="due-pill inline-flex items-center justify-center bg-ink-deep text-canvas border border-ink-deep font-body text-body-sm-bold rounded-full px-md py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Today</span>
+            </button>
+            <button type="button" data-due-date="2026-12-13" aria-pressed="false" class="due-pill inline-flex items-center justify-center bg-canvas text-ink border border-hairline font-body text-body-sm-bold rounded-full px-md py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Tomorrow</span>
+            </button>
+            <button type="button" data-due-date="2026-12-14" aria-pressed="false" class="due-pill inline-flex items-center justify-center bg-canvas text-ink border border-hairline font-body text-body-sm-bold rounded-full px-md py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Mon, Dec 14</span>
+            </button>
+          </div>
+
+          <div class="relative flex items-center">
+            <label for="task-due" class="sr-only">Due date</label>
+            <input id="task-due" name="due" type="date" value="2026-12-12" class="w-full h-section-sm bg-canvas text-ink-deep font-body text-body-md rounded-lg border border-hairline px-md tabular-nums focus:border-fb-blue focus:ring-0">
+          </div>
+        </fieldset>
+
+        <!-- Tags Field -->
+        <fieldset class="flex flex-col gap-xs">
+          <legend data-design-text-token="body-sm-bold" class="font-body text-body-sm-bold text-ink-deep mb-xs">Tags</legend>
+
+          <div class="flex flex-wrap items-center gap-xs">
+            <button type="button" data-tag="Work" aria-pressed="true" class="tag-pill inline-flex items-center justify-center bg-primary-soft text-primary-deep border border-primary font-body text-body-sm-bold rounded-full px-base py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Work</span>
+            </button>
+            <button type="button" data-tag="Design" aria-pressed="false" class="tag-pill inline-flex items-center justify-center bg-canvas text-ink border border-hairline font-body text-body-sm-bold rounded-full px-base py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Design</span>
+            </button>
+            <button type="button" data-tag="Personal" aria-pressed="false" class="tag-pill inline-flex items-center justify-center bg-canvas text-ink border border-hairline font-body text-body-sm-bold rounded-full px-base py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Personal</span>
+            </button>
+            <button type="button" data-tag="Errands" aria-pressed="false" class="tag-pill inline-flex items-center justify-center bg-canvas text-ink border border-hairline font-body text-body-sm-bold rounded-full px-base py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Errands</span>
+            </button>
+            <button type="button" data-tag="Health" aria-pressed="false" class="tag-pill inline-flex items-center justify-center bg-canvas text-ink border border-hairline font-body text-body-sm-bold rounded-full px-base py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Health</span>
+            </button>
+            <button type="button" data-tag="Home" aria-pressed="false" class="tag-pill inline-flex items-center justify-center bg-canvas text-ink border border-hairline font-body text-body-sm-bold rounded-full px-base py-xs transition-colors">
+              <span data-design-text-token="body-sm-bold">Home</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <!-- Primary Submit & Cancel -->
+        <div class="pt-base flex flex-col gap-sm">
+          <!-- COMPONENT: button-primary-cobalt -->
+          <button data-component-id="button-primary-cobalt" data-component-type="button" data-component-variant="primary" type="submit" class="w-full h-section-sm inline-flex items-center justify-center bg-primary text-on-primary font-button text-button-md rounded-full px-xl active:bg-primary-deep transition-colors">
+            <span data-design-text-token="button-md">Create Task</span>
+          </button>
+
+          <a href="../tasks/Tasks.html" class="w-full h-section-sm inline-flex items-center justify-center bg-canvas text-ink-deep border border-hairline font-button text-button-md rounded-full px-xl active:bg-surface-soft transition-colors">
+            <span data-design-text-token="button-md">Cancel</span>
+          </a>
+        </div>
+
+      </form>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const duePills = document.querySelectorAll('.due-pill');
+      const dueInput = document.getElementById('task-due');
+
+      duePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const dateVal = pill.getAttribute('data-due-date');
+          if (dueInput && dateVal) {
+            dueInput.value = dateVal;
+          }
+          duePills.forEach((p) => {
+            const isActive = p === pill;
+            p.setAttribute('aria-pressed', String(isActive));
+            if (isActive) {
+              p.classList.remove('bg-canvas', 'text-ink', 'border-hairline');
+              p.classList.add('bg-ink-deep', 'text-canvas', 'border-ink-deep');
+            } else {
+              p.classList.remove('bg-ink-deep', 'text-canvas', 'border-ink-deep');
+              p.classList.add('bg-canvas', 'text-ink', 'border-hairline');
+            }
+          });
+        });
+      });
+
+      const tagPills = document.querySelectorAll('.tag-pill');
+      tagPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const isSelected = pill.getAttribute('aria-pressed') === 'true';
+          pill.setAttribute('aria-pressed', String(!isSelected));
+          if (!isSelected) {
+            pill.classList.remove('bg-canvas', 'text-ink', 'border-hairline');
+            pill.classList.add('bg-primary-soft', 'text-primary-deep', 'border-primary');
+          } else {
+            pill.classList.remove('bg-primary-soft', 'text-primary-deep', 'border-primary');
+            pill.classList.add('bg-canvas', 'text-ink', 'border-hairline');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
