@@ -1,46 +1,48 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_palette.dart';
+import '../../core/theme/app_dimens.dart';
+import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_type.dart';
 
 class StreakBadge extends StatelessWidget {
-  const StreakBadge({
-    super.key,
-    required this.streak,
-    this.compact = false,
-  });
+  const StreakBadge({super.key, required this.streak, this.compact = false});
 
   final int streak;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final active = streak > 0;
-    final color = active
-        ? AppPalette.of(context).streakActive
-        : Theme.of(context).colorScheme.outline;
+    final iconColor = active ? palette.attention : palette.disabled;
 
     return Semantics(
       label: '$streak day streak',
+      excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? 8 : 12,
-          vertical: compact ? 4 : 6,
+          horizontal: compact ? AppDimens.xs : AppDimens.md,
+          vertical: AppDimens.xxs,
         ),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(20),
+          color: active
+              ? palette.streakActive.withValues(alpha: 0.18)
+              : palette.surfaceSoft,
+          borderRadius: BorderRadius.circular(AppDimens.rFull),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.local_fire_department, size: compact ? 16 : 20, color: color),
-            const SizedBox(width: 4),
+            Icon(
+              Icons.local_fire_department,
+              size: compact ? 16 : 18,
+              color: iconColor,
+            ),
+            const SizedBox(width: AppDimens.xxs),
             Text(
               '$streak',
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.bold,
-                fontSize: compact ? 12 : 14,
+              style: AppType.captionBold(
+                active ? palette.inkDeep : palette.steel,
               ),
             ),
           ],

@@ -1,3 +1,5 @@
+import '../../tags/domain/tag.dart';
+
 class LogEntry {
   const LogEntry({
     required this.id,
@@ -6,6 +8,7 @@ class LogEntry {
     required this.completedAt,
     required this.durationMinutes,
     required this.notes,
+    this.tag,
   });
 
   final int id;
@@ -14,4 +17,5 @@ class LogEntry {
   final DateTime completedAt;
   final int? durationMinutes;
   final String? notes;
+  final Tag? tag;
 }

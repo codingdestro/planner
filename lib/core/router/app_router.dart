@@ -7,6 +7,8 @@ import '../../features/notes/presentation/notes_screen.dart';
 import '../../features/planner/presentation/planner_screen.dart';
 import '../../features/planner/presentation/task_form_screen.dart';
 import '../../features/stats/presentation/stats_screen.dart';
+import '../../features/tags/presentation/manage_tags_screen.dart';
+import '../theme/app_palette.dart';
 
 class _AppShell extends StatefulWidget {
   const _AppShell({required this.navigationShell});
@@ -29,33 +31,40 @@ class _AppShellState extends State<_AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Scaffold(
       body: widget.navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: _goBranch,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note),
-            label: 'Planner',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.notes_outlined),
-            selectedIcon: Icon(Icons.notes),
-            label: 'Notes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history),
-            label: 'Log',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: 'Stats',
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: palette.hairlineSoft)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _goBranch,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.task_alt_outlined),
+              selectedIcon: Icon(Icons.task_alt),
+              label: 'Tasks',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.description_outlined),
+              selectedIcon: Icon(Icons.description),
+              label: 'Notes',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history),
+              label: 'Logs',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bar_chart_outlined),
+              selectedIcon: Icon(Icons.bar_chart),
+              label: 'Stats',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -63,7 +72,7 @@ class _AppShellState extends State<_AppShell> {
 
 abstract final class AppRouter {
   static GoRouter createRouter() => GoRouter(
-    initialLocation: '/planner',
+    initialLocation: '/tasks',
     routes: [
       GoRoute(
         path: '/task/new',
@@ -81,6 +90,11 @@ abstract final class AppRouter {
         name: 'note-new',
         builder: (context, state) => const NoteEditorScreen(),
       ),
+      GoRoute(
+        path: '/tags',
+        name: 'tags',
+        builder: (context, state) => const ManageTagsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             _AppShell(navigationShell: navigationShell),
@@ -88,8 +102,8 @@ abstract final class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/planner',
-                name: 'planner',
+                path: '/tasks',
+                name: 'tasks',
                 builder: (context, state) => const PlannerScreen(),
               ),
             ],
@@ -115,8 +129,8 @@ abstract final class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/log',
-                name: 'log',
+                path: '/logs',
+                name: 'logs',
                 builder: (context, state) => const LogScreen(),
               ),
             ],

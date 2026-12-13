@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks — Today Dec 12</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0064E0',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#0143B5',
+        'primary-soft': '#EDF0FF',
+        'fb-blue': '#0866FF',
+        'meta-link': '#0059C8',
+        'oculus-purple': '#663CDD',
+        'canvas': '#FFFFFF',
+        'surface-soft': '#F1F4F7',
+        'hairline': '#C1C7D1',
+        'hairline-soft': '#DDE3ED',
+        'ink-deep': '#0A1317',
+        'ink': '#1C2B33',
+        'charcoal': '#3F484D',
+        'slate': '#566065',
+        'steel': '#5D6770',
+        'stone': '#6F787E',
+        'ink-button': '#0A1317',
+        'on-ink-button': '#FFFFFF',
+        'disabled-text': '#A3ADB2',
+        'success': '#146C2E',
+        'attention': '#9A5B00',
+        'warning': '#FFD600',
+        'critical': '#BA1A1A',
+        'critical-strong': '#93000A',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '16px',
+        'xxl': '24px',
+        'xxxl': '32px',
+        'feature': '40px',
+        'full': '100px',
+        'circle': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'xxl': '32px',
+        'xxxl': '40px',
+        'section-sm': '48px',
+        'section': '64px',
+        'section-lg': '80px',
+        'hero': '120px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans"', 'sans-serif'],
+        'heading': ['"Spline Sans"', 'sans-serif'],
+        'subtitle': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'caption': ['"Montserrat"', 'sans-serif'],
+        'button': ['"Montserrat"', 'sans-serif'],
+        'link': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'hero-display': ['64px', { lineHeight: '1.16', letterSpacing: '0px', fontWeight: '500' }],
+        'hero-display-mobile': ['32px', { lineHeight: '1.2', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg': ['48px', { lineHeight: '1.17', letterSpacing: '0px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg': ['36px', { lineHeight: '1.28', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-lg-mobile': ['28px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'heading-md': ['28px', { lineHeight: '1.21', letterSpacing: '0px', fontWeight: '300' }],
+        'heading-sm': ['24px', { lineHeight: '1.25', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-lg': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '700' }],
+        'subtitle-md': ['18px', { lineHeight: '1.44', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '400' }],
+        'body-md-bold': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+        'body-sm': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '400' }],
+        'body-sm-bold': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'caption-bold': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '700' }],
+        'caption': ['12px', { lineHeight: '1.33', letterSpacing: '0px', fontWeight: '400' }],
+        'button-md': ['14px', { lineHeight: '1.43', letterSpacing: '-0.14px', fontWeight: '700' }],
+        'link-md': ['16px', { lineHeight: '1.5', letterSpacing: '-0.16px', fontWeight: '700' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Spline+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .font-heading {
+      font-feature-settings: "ss01" 1, "ss02" 1;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased">
+  <div class="min-h-[884px] w-full bg-canvas flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-canvas border-b border-hairline-soft px-lg pt-lg pb-base flex items-center justify-between gap-base">
+      <div class="flex flex-col gap-xxs">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="heading-lg-mobile" class="font-heading text-heading-lg-mobile text-ink-deep">Tasks</h1>
+        <p data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="body-sm-bold" class="font-body text-body-sm-bold text-steel tabular-nums">Today Dec 12</p>
+      </div>
+
+      <a href="../stats/Stats.html" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" aria-label="12 day active streak" class="inline-flex items-center gap-xxs bg-primary-soft text-primary-deep rounded-full px-md py-xs shrink-0 active:bg-hairline-soft transition-colors">
+        <span class="material-symbols-outlined text-lg text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+        <span data-design-text-token="body-sm-bold" class="font-body text-body-sm-bold text-primary-deep tabular-nums">12</span>
+      </a>
+    </header>
+
+    <!-- Main Content: Tasks Grouped by Date -->
+    <main class="flex-1 px-lg pt-xl pb-hero flex flex-col gap-xl">
+
+      <!-- Inline Quick-Add Form (Hidden by Default) -->
+      <section id="quick-add-panel" hidden aria-label="Add a task" class="bg-surface-soft rounded-xl p-base border border-hairline-soft">
+        <form id="quick-add-form" class="flex flex-col gap-md">
+          <label for="new-task-input" class="sr-only">Task title</label>
+          <input id="new-task-input" type="text" placeholder="Add a task for Today..." class="w-full h-[44px] bg-canvas text-ink-deep placeholder:text-stone font-body text-body-sm rounded-lg border border-hairline px-md focus:border-fb-blue focus:ring-0" required>
+          <div class="flex items-center justify-end gap-xs">
+            <button id="quick-add-cancel" type="button" class="inline-flex items-center justify-center bg-canvas text-ink-deep border border-hairline font-button text-button-md rounded-full px-base py-xs active:bg-surface-soft transition-colors">
+              <span data-design-text-token="button-md">Cancel</span>
+            </button>
+            <button data-component-id="button-primary-cobalt" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center bg-primary text-on-primary font-button text-button-md rounded-full px-lg py-xs active:bg-primary-deep transition-colors">
+              <span data-design-text-token="button-md">Add Task</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Date Group: Today -->
+      <section aria-labelledby="group-today-heading" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-xs">
+          <div class="flex items-center gap-xs">
+            <h2 id="group-today-heading" data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep">Today</h2>
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-md py-xxs tabular-nums">
+              <span data-design-text-token="caption-bold">Dec 12</span>
+            </span>
+          </div>
+          <span id="today-count-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center bg-surface-soft text-ink-deep font-caption text-caption-bold rounded-full px-sm py-xxs tabular-nums">
+            <span data-design-text-token="caption-bold">4</span>
+          </span>
+        </div>
+
+        <!-- COMPONENT: list-two-line -->
+        <ul id="today-task-list" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="divide-y divide-hairline-soft bg-canvas rounded-xl border border-hairline-soft overflow-hidden">
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Finalize Q4 product roadmap slides</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">9:30 AM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Work</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Review Ray-Ban frame spec sheet</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">1:15 PM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-oculus-purple font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Design</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Pick up espresso beans &amp; oat milk</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">5:45 PM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-charcoal font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Errands</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+
+          <li class="px-base py-md bg-surface-soft/50 flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-checked" data-component-type="checkbox" data-component-variant="checked" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" checked class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-fb-blue text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-steel line-through text-pretty">Morning team standup sync</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">8:45 AM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Work</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Date Group: Sun, Dec 13 -->
+      <section aria-labelledby="group-dec13-heading" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-xs">
+          <h2 id="group-dec13-heading" data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep tabular-nums">Sun, Dec 13</h2>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center bg-surface-soft text-ink-deep font-caption text-caption-bold rounded-full px-sm py-xxs tabular-nums">
+            <span data-design-text-token="caption-bold">3</span>
+          </span>
+        </div>
+
+        <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="divide-y divide-hairline-soft bg-canvas rounded-xl border border-hairline-soft overflow-hidden">
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Long run at Embarcadero waterfront</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">8:00 AM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-success font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Health</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Call Mom &amp; confirm holiday flights</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">2:00 PM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-charcoal font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Family</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Prep weekly meal plan &amp; groceries</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">6:00 PM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-charcoal font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Home</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Date Group: Mon, Dec 14 -->
+      <section aria-labelledby="group-dec14-heading" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-xs">
+          <h2 id="group-dec14-heading" data-design-text-token="subtitle-lg" class="font-subtitle text-subtitle-lg text-ink-deep tabular-nums">Mon, Dec 14</h2>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center bg-surface-soft text-ink-deep font-caption text-caption-bold rounded-full px-sm py-xxs tabular-nums">
+            <span data-design-text-token="caption-bold">2</span>
+          </span>
+        </div>
+
+        <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="divide-y divide-hairline-soft bg-canvas rounded-xl border border-hairline-soft overflow-hidden">
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Submit hardware prototype feedback</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">10:00 AM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Work</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+
+          <li class="px-base py-md flex items-center justify-between gap-md">
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty">Dentist checkup appointment</span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">3:30 PM</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-surface-soft text-success font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Health</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Floating Add Task Button (Bottom Right) -->
+    <!-- COMPONENT: button-icon -->
+    <button id="quick-add-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Add new task" aria-expanded="false" class="fixed bottom-section-lg right-lg z-30 inline-flex items-center justify-center w-section-sm h-section-sm bg-ink-button text-on-ink-button rounded-circle shadow-lg active:bg-charcoal transition-colors">
+      <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
+    </button>
+
+    <!-- Footer Screen Navigation -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-canvas border-t border-hairline-soft">
+      <nav aria-label="Primary navigation" class="grid grid-cols-4 items-center px-xs py-xs">
+        <a href="#tasks" aria-current="page" class="flex flex-col items-center justify-center gap-xxs min-h-[48px] text-primary-deep">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full bg-primary-soft">
+            <span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">task_alt</span>
+          </span>
+          <span data-design-text-token="caption-bold" class="font-caption text-caption-bold text-primary-deep">Tasks</span>
+        </a>
+
+        <a href="#notes" class="flex flex-col items-center justify-center gap-xxs min-h-[48px] text-steel active:text-ink-deep transition-colors">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">description</span>
+          </span>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel">Notes</span>
+        </a>
+
+        <a href="#logs" class="flex flex-col items-center justify-center gap-xxs min-h-[48px] text-steel active:text-ink-deep transition-colors">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">history</span>
+          </span>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel">Logs</span>
+        </a>
+
+        <a href="#stats" class="flex flex-col items-center justify-center gap-xxs min-h-[48px] text-steel active:text-ink-deep transition-colors">
+          <span class="inline-flex items-center justify-center px-base py-xxs rounded-full">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">bar_chart</span>
+          </span>
+          <span data-design-text-token="caption" class="font-caption text-caption text-steel">Stats</span>
+        </a>
+      </nav>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const checkboxes = document.querySelectorAll('.task-checkbox');
+      checkboxes.forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const label = e.target.closest('label');
+          const title = label ? label.querySelector('.task-title') : null;
+          const row = e.target.closest('li');
+          if (!title || !row) return;
+          if (e.target.checked) {
+            title.classList.add('line-through', 'text-steel');
+            title.classList.remove('text-ink-deep');
+            row.classList.add('bg-surface-soft/50');
+          } else {
+            title.classList.remove('line-through', 'text-steel');
+            title.classList.add('text-ink-deep');
+            row.classList.remove('bg-surface-soft/50');
+          }
+        });
+      });
+
+      const toggleBtn = document.getElementById('quick-add-toggle');
+      const panel = document.getElementById('quick-add-panel');
+      const cancelBtn = document.getElementById('quick-add-cancel');
+      const form = document.getElementById('quick-add-form');
+      const input = document.getElementById('new-task-input');
+      const todayList = document.getElementById('today-task-list');
+      const todayBadge = document.getElementById('today-count-badge');
+
+      if (toggleBtn && panel && cancelBtn && form && input && todayList && todayBadge) {
+        toggleBtn.addEventListener('click', () => {
+          const isHidden = panel.hasAttribute('hidden');
+          if (isHidden) {
+            panel.removeAttribute('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            input.focus();
+          } else {
+            panel.setAttribute('hidden', '');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        cancelBtn.addEventListener('click', () => {
+          panel.setAttribute('hidden', '');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          form.reset();
+        });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = input.value.trim();
+          if (!text) return;
+
+          const li = document.createElement('li');
+          li.className = 'px-base py-md flex items-center justify-between gap-md';
+          li.innerHTML = `
+            <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="flex items-start gap-md cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" class="task-checkbox mt-xxs w-lg h-lg rounded-circle border-2 border-hairline text-fb-blue focus:ring-fb-blue focus:ring-offset-0 cursor-pointer shrink-0">
+              <span class="flex flex-col gap-xs min-w-0">
+                <span data-design-text-token="body-md-bold" class="task-title font-body text-body-md-bold text-ink-deep text-pretty"></span>
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-steel tabular-nums">Just now</span>
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center justify-center bg-primary-soft text-primary-deep font-caption text-caption-bold rounded-full px-sm py-xxs">
+                    <span data-design-text-token="caption-bold">Today</span>
+                  </span>
+                </span>
+              </span>
+            </label>
+            <button type="button" aria-label="Task options" class="w-xxl h-xxl inline-flex items-center justify-center rounded-circle text-steel active:bg-surface-soft shrink-0 transition-colors">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">more_vert</span>
+            </button>
+          `;
+          li.querySelector('.task-title').textContent = text;
+          li.querySelector('.task-checkbox').addEventListener('change', (ev) => {
+            const t = li.querySelector('.task-title');
+            if (ev.target.checked) {
+              t.classList.add('line-through', 'text-steel');
+              t.classList.remove('text-ink-deep');
+              li.classList.add('bg-surface-soft/50');
+            } else {
+              t.classList.remove('line-through', 'text-steel');
+              t.classList.add('text-ink-deep');
+              li.classList.remove('bg-surface-soft/50');
+            }
+          });
+
+          todayList.prepend(li);
+          const countSpan = todayBadge.querySelector('span');
+          if (countSpan) {
+            countSpan.textContent = String(todayList.children.length);
+          }
+          form.reset();
+          panel.setAttribute('hidden', '');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_type.dart';
+import '../../../core/theme/markdown_theme.dart';
+import '../../../shared/widgets/app_empty_state.dart';
+import '../../../shared/widgets/pill_button.dart';
+import '../../../shared/widgets/section_header.dart';
+import '../../../shared/widgets/tag_chip.dart';
 import '../application/notes_provider.dart';
 import '../domain/note.dart';
 
@@ -14,96 +21,177 @@ class NotesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppPalette.of(context);
     final notesAsync = ref.watch(notesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notes')),
-      body: notesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _NotesError(message: error.toString()),
-        data: (notes) => notes.isEmpty
-            ? _EmptyNotes(onCreate: () => context.push('/note/new'))
-            : _NotesList(notes: notes),
+      backgroundColor: palette.canvas,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _NotesHeader(),
+            Expanded(
+              child: notesAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stackTrace) =>
+                    _NotesError(message: error.toString()),
+                data: (notes) => ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDimens.lg,
+                    AppDimens.xl,
+                    AppDimens.lg,
+                    AppDimens.buttonHeight + AppDimens.xl,
+                  ),
+                  children: [
+                    SectionHeader(title: 'All Notes', count: notes.length),
+                    if (notes.isEmpty)
+                      _EmptyNotes(onCreate: () => context.push('/note/new'))
+                    else
+                      for (final note in notes)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppDimens.md),
+                          child: _NoteCard(note: note),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
-        heroTag: 'notes-add-button',
-        onPressed: () => context.push('/note/new'),
+        heroTag: 'notes-add-note',
         tooltip: 'Add note',
+        backgroundColor: palette.inkButton,
+        foregroundColor: palette.onInkButton,
+        elevation: 0,
+        shape: const CircleBorder(),
+        onPressed: () => context.push('/note/new'),
         child: const Icon(Icons.add),
       ),
     );
   }
 }
 
-class _NotesList extends ConsumerWidget {
-  const _NotesList({required this.notes});
-
-  final List<Note> notes;
+class _NotesHeader extends StatelessWidget {
+  const _NotesHeader();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ListView.separated(
-    padding: const EdgeInsets.all(AppDimens.screenPadding),
-    itemCount: notes.length,
-    separatorBuilder: (context, index) =>
-        const SizedBox(height: AppDimens.listItemGap),
-    itemBuilder: (context, index) {
-      final note = notes[index];
-      return Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.cardPadding,
-            vertical: AppDimens.sm,
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final now = DateTime.now();
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.lg,
+        AppDimens.lg,
+        AppDimens.lg,
+        AppDimens.base,
+      ),
+      decoration: BoxDecoration(
+        color: palette.canvas,
+        border: Border(bottom: BorderSide(color: palette.hairlineSoft)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Notes', style: AppType.screenTitle(palette.inkDeep)),
+          const SizedBox(height: AppDimens.xxs),
+          Text(
+            'Today ${DateFormat('MMM d').format(now)}',
+            style: AppType.screenSubtitle(palette.steel)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
-          title: Text(
-            _noteHeading(note.body),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Column(
+        ],
+      ),
+    );
+  }
+}
+
+class _NoteCard extends ConsumerWidget {
+  const _NoteCard({required this.note});
+
+  final Note note;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppPalette.of(context);
+    final firstTag = note.tags.isEmpty ? null : note.tags.first;
+
+    return Material(
+      color: palette.canvas,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimens.rXl),
+        side: BorderSide(color: palette.hairlineSoft),
+      ),
+      child: InkWell(
+        onTap: () => context.push('/notes/${note.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimens.cardPadding),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (note.body.trim().isNotEmpty) ...[
-                const SizedBox(height: AppDimens.xs),
-                Text(
-                  note.body.trim(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-              const SizedBox(height: AppDimens.sm),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: firstTag == null
+                          ? const SizedBox.shrink()
+                          : TagChip(
+                              label: firstTag.title,
+                              color: Color(firstTag.colorValue),
+                            ),
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Note options',
+                    icon: Icon(Icons.more_vert, color: palette.steel),
+                    onSelected: (value) {
+                      if (value == 'delete') {
+                        _confirmDelete(context, ref);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem<String>(
+                        value: 'delete',
+                        child: Text(
+                          'Delete',
+                          style: AppType.bodySmall(palette.critical),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppDimens.xs),
               Text(
-                'Updated ${DateFormat.yMMMd().format(note.updatedAt)}',
-                style: Theme.of(context).textTheme.bodySmall,
+                note.heading,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.cardTitle(palette.inkDeep),
+              ),
+              const SizedBox(height: AppDimens.xs),
+              Text(
+                '${DateFormat('h:mm a').format(note.updatedAt)} · '
+                '${DateFormat('MMM d').format(note.updatedAt)}',
+                style: AppType.caption(
+                  palette.steel,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
             ],
           ),
-          isThreeLine: note.body.trim().isNotEmpty,
-          trailing: IconButton(
-            tooltip: 'Delete note',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => _confirmDelete(context, ref, note),
-          ),
-          onTap: () => context.push('/notes/${note.id}'),
         ),
-      );
-    },
-  );
-
-  String _noteHeading(String body) {
-    for (final line in body.split('\n')) {
-      final heading = line.trim().replaceFirst(RegExp(r'^#{1,6}\s*'), '');
-      if (heading.isNotEmpty) {
-        return heading;
-      }
-    }
-    return 'Untitled note';
+      ),
+    );
   }
 
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    Note note,
-  ) async {
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final palette = AppPalette.of(context);
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -114,7 +202,8 @@ class _NotesList extends ConsumerWidget {
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Cancel'),
           ),
-          TextButton(
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: palette.critical),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Delete'),
           ),
@@ -122,15 +211,17 @@ class _NotesList extends ConsumerWidget {
       ),
     );
 
-    if (shouldDelete == true) {
-      try {
-        await ref.read(notesProvider.notifier).deleteNote(note.id);
-      } catch (error) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not delete note: $error')),
-          );
-        }
+    if (shouldDelete != true) {
+      return;
+    }
+
+    try {
+      await ref.read(notesProvider.notifier).deleteNote(note.id);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not delete note: $error')),
+        );
       }
     }
   }
@@ -172,12 +263,16 @@ class _NoteDetailScreenState extends ConsumerState<NoteDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final notesAsync = ref.watch(notesProvider);
 
     return notesAsync.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(
+        backgroundColor: palette.canvas,
+        body: const Center(child: CircularProgressIndicator()),
+      ),
       error: (error, stackTrace) => Scaffold(
+        backgroundColor: palette.canvas,
         appBar: AppBar(),
         body: _NotesError(message: error.toString()),
       ),
@@ -187,9 +282,17 @@ class _NoteDetailScreenState extends ConsumerState<NoteDetailScreen> {
             .firstOrNull;
         if (note == null) {
           return Scaffold(
-            appBar: AppBar(),
-            body: const Center(
-              child: Text('This note is no longer available.'),
+            backgroundColor: palette.canvas,
+            appBar: AppBar(title: const Text('Note')),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimens.screenPadding),
+                child: Text(
+                  'This note is no longer available.',
+                  textAlign: TextAlign.center,
+                  style: AppType.body(palette.steel),
+                ),
+              ),
             ),
           );
         }
@@ -204,47 +307,61 @@ class _NoteDetailScreenState extends ConsumerState<NoteDetailScreen> {
             }
           },
           child: Scaffold(
+            backgroundColor: palette.canvas,
             appBar: AppBar(
+              automaticallyImplyLeading: false,
+              leadingWidth: AppDimens.minTapTarget + AppDimens.md,
+              leading: Center(
+                child: IconButton(
+                  tooltip: 'Back',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  style: IconButton.styleFrom(
+                    backgroundColor: palette.surfaceSoft,
+                    foregroundColor: palette.inkDeep,
+                    fixedSize: const Size.square(AppDimens.minTapTarget),
+                    shape: const CircleBorder(),
+                  ),
+                  icon: const Icon(Icons.arrow_back, size: 20),
+                ),
+              ),
+              titleSpacing: AppDimens.md,
               title: const Text('Note'),
               actions: [
-                if (_mode == _NoteMode.writing)
-                  TextButton(
-                    onPressed: _isSaving || !_isDirty
-                        ? null
-                        : () => _save(note, returnToReading: false),
-                    child: _isSaving
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Save'),
-                  ),
+                _ModeToggle(
+                  mode: _mode,
+                  onChanged: (mode) => _changeMode(mode, note),
+                ),
+                const SizedBox(width: AppDimens.lg),
+              ],
+              shape: Border(bottom: BorderSide(color: palette.hairlineSoft)),
+            ),
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _mode == _NoteMode.reading
+                      ? _buildReadingView(note.body)
+                      : _buildWritingView(),
+                ),
                 Padding(
-                  padding: const EdgeInsets.only(right: AppDimens.sm),
-                  child: SegmentedButton<_NoteMode>(
-                    segments: const [
-                      ButtonSegment(
-                        value: _NoteMode.reading,
-                        label: Text('Read'),
-                        icon: Icon(Icons.menu_book_outlined),
-                      ),
-                      ButtonSegment(
-                        value: _NoteMode.writing,
-                        label: Text('Write'),
-                        icon: Icon(Icons.edit_outlined),
-                      ),
-                    ],
-                    selected: {_mode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (selection) =>
-                        _changeMode(selection.first, note),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDimens.lg,
+                    AppDimens.xs,
+                    AppDimens.lg,
+                    AppDimens.base,
+                  ),
+                  child: PillButton(
+                    label: 'Save Note',
+                    expand: true,
+                    busy: _isSaving,
+                    onPressed:
+                        _mode == _NoteMode.writing && _isDirty && !_isSaving
+                        ? () => _save(note, returnToReading: false)
+                        : null,
                   ),
                 ),
               ],
             ),
-            body: _mode == _NoteMode.reading
-                ? _buildReadingView(note.body)
-                : _buildWritingView(),
           ),
         );
       },
@@ -252,37 +369,73 @@ class _NoteDetailScreenState extends ConsumerState<NoteDetailScreen> {
   }
 
   Widget _buildReadingView(String body) {
+    final palette = AppPalette.of(context);
+
     if (body.trim().isEmpty) {
-      return const Center(child: Text('This note is empty.'));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimens.screenPadding),
+          child: Text(
+            'This note is empty.',
+            textAlign: TextAlign.center,
+            style: AppType.body(palette.steel),
+          ),
+        ),
+      );
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppDimens.screenPadding),
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.lg,
+        AppDimens.xl,
+        AppDimens.lg,
+        AppDimens.xxxl,
+      ),
       child: MarkdownBody(
         data: body,
         selectable: true,
-        styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)),
+        styleSheet: MarkdownTheme.styleSheet(context),
+        builders: MarkdownTheme.builders(context),
         onTapLink: (text, href, title) => _openLink(href),
       ),
     );
   }
 
-  Widget _buildWritingView() => Padding(
-    padding: const EdgeInsets.all(AppDimens.screenPadding),
-    child: TextField(
-      controller: _bodyController,
-      autofocus: true,
-      keyboardType: TextInputType.multiline,
-      textCapitalization: TextCapitalization.sentences,
-      expands: true,
-      maxLines: null,
-      textAlignVertical: TextAlignVertical.top,
-      decoration: const InputDecoration(
-        hintText: 'Write an idea, reminder, or anything you want to remember…',
-        border: InputBorder.none,
+  Widget _buildWritingView() {
+    final palette = AppPalette.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.lg,
+        AppDimens.xl,
+        AppDimens.lg,
+        AppDimens.base,
       ),
-    ),
-  );
+      child: TextField(
+        controller: _bodyController,
+        autofocus: true,
+        keyboardType: TextInputType.multiline,
+        textCapitalization: TextCapitalization.sentences,
+        expands: true,
+        maxLines: null,
+        minLines: null,
+        textAlignVertical: TextAlignVertical.top,
+        style: AppType.body(palette.inkDeep),
+        cursorColor: palette.primary,
+        decoration: InputDecoration(
+          hintText: 'Write in Markdown…',
+          hintStyle: AppType.body(palette.steel),
+          filled: false,
+          isDense: true,
+          contentPadding: EdgeInsets.zero,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+        ),
+      ),
+    );
+  }
 
   void _updateSavedBody(String body) {
     if (_savedBody == null) {
@@ -478,38 +631,106 @@ class _NoteDetailScreenState extends ConsumerState<NoteDetailScreen> {
   }
 }
 
+class _ModeToggle extends StatelessWidget {
+  const _ModeToggle({required this.mode, required this.onChanged});
+
+  final _NoteMode mode;
+  final ValueChanged<_NoteMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(AppDimens.xxs),
+      decoration: BoxDecoration(
+        color: palette.surfaceSoft,
+        borderRadius: BorderRadius.circular(AppDimens.rFull),
+        border: Border.all(color: palette.hairlineSoft),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ModeOption(
+            icon: Icons.edit,
+            label: 'Writing mode',
+            selected: mode == _NoteMode.writing,
+            onTap: () => onChanged(_NoteMode.writing),
+          ),
+          const SizedBox(width: AppDimens.xxs),
+          _ModeOption(
+            icon: Icons.visibility,
+            label: 'Reading mode',
+            selected: mode == _NoteMode.reading,
+            onTap: () => onChanged(_NoteMode.reading),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeOption extends StatelessWidget {
+  const _ModeOption({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: Material(
+          color: selected ? palette.inkDeep : palette.surfaceSoft,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const StadiumBorder(),
+            child: SizedBox(
+              width: AppDimens.xxxl,
+              height: AppDimens.xxxl,
+              child: Icon(
+                icon,
+                size: 20,
+                color: selected ? palette.canvas : palette.steel,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _EmptyNotes extends StatelessWidget {
   const _EmptyNotes({required this.onCreate});
 
   final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppDimens.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.sticky_note_2_outlined,
-            size: 56,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          const SizedBox(height: AppDimens.md),
-          Text('No notes yet', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppDimens.sm),
-          Text(
-            'Save ideas, reminders, and anything you want to remember.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppDimens.md),
-          FilledButton.icon(
-            onPressed: onCreate,
-            icon: const Icon(Icons.add),
-            label: const Text('Create a note'),
-          ),
-        ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppDimens.xxl),
+    child: AppEmptyState(
+      icon: Icons.description_outlined,
+      headline: 'No notes yet',
+      message: 'Save ideas, reminders, and anything worth remembering.',
+      action: PillButton(
+        label: 'Create a note',
+        icon: Icons.add,
+        onPressed: onCreate,
       ),
     ),
   );
@@ -521,13 +742,18 @@ class _NotesError extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppDimens.screenPadding),
-      child: Text(
-        'Could not load notes: $message',
-        textAlign: TextAlign.center,
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimens.screenPadding),
+        child: Text(
+          'Could not load notes: $message',
+          textAlign: TextAlign.center,
+          style: AppType.bodySmall(palette.steel),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

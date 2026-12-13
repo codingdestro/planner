@@ -78,4 +78,15 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the notes list has no inline composer', (tester) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Notes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Note heading'), findsNothing);
+    expect(find.text('Save Note'), findsNothing);
+    expect(find.byTooltip('Add note'), findsOneWidget);
+  });
 }

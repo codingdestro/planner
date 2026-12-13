@@ -17,11 +17,13 @@ class LogNotifier extends AsyncNotifier<List<LogEntry>> {
   Future<void> createQuickLog({
     required String title,
     String? notes,
+    int? tagId,
   }) async {
     final repository = await ref.read(logRepositoryProvider.future);
     await repository.create(
       title: title,
       notes: notes,
+      tagId: tagId,
       completedAt: DateTime.now(),
     );
     state = AsyncData(await repository.getAll());
